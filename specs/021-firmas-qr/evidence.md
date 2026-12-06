@@ -58,3 +58,13 @@ Durante desarrollo se corrigieron fallos detectados por las verificaciones: colu
 ## Cierre
 
 Implementación commiteada por separado en frontend (`417517d`) y backend (commit de funcionalidad en `feature/021-firmas-qr`, con este registro de cierre). Tareas T001–T006 completadas; bugs/propuestas pendientes continúan explícitos en review.md. Repositorios verificados sin cambios pendientes tras el cierre.
+
+## Integración local en main — 2026-12-06
+
+Por solicitud del usuario, se integró todo el trabajo acumulado de `feature/021-firmas-qr` en `main` en ambos proyectos. Se revisaron previamente estado, ramas y divergencia; no había cambios sin commit ni commits exclusivos de main que resolver.
+
+- Backend: `git switch main` y `git merge --ff-only feature/021-firmas-qr`; avance de `8718c6e` a `ebc491e`, sin conflictos.
+- Frontend: mismos comandos; avance de `377a1b8` a `417517d`, sin conflictos.
+- Agente: ya estaba en `main`, en `c8d7898`, sin cambios pendientes.
+- `git diff --exit-code feature/021-firmas-qr HEAD` confirmó en ambos proyectos que el árbol fusionado era exactamente el ya verificado. No se repitieron suites ni se modificó código; este registro es el único cambio documental posterior al merge.
+- Se dejaron los tres repositorios en `main`. No se realizó push, despliegue, ejecución de migraciones ni operación en deployed o en worktrees de release. La migración de firmas sigue pendiente de aplicar en la instalación que se use para pruebas.
