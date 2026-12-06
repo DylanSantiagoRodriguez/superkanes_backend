@@ -12,3 +12,7 @@ Node 24.23.0. Build/lint backend y frontend correctos (frontend mantiene aviso p
 - node test/navigation-browser.cjs: regresión de modal móvil/escritorio, navegación y organización tras refrescar.
 
 Límites explícitos: almacenamiento efímero de una sola instancia; no soporte de captura a través de réplicas ni persistencia tras reinicio. Guardado y asociación son dos pasos, con recuperación visible en UI. Historias cerradas siguen requiriendo corrección. No prueba manual de Microsoft Word ni cambios en contratos de consentimiento.
+
+## Integración local
+
+Fast-forward en main: backend e3c5609, frontend 8139c7c. Reconstrucción backend/frontend con compose.yaml + override LAN, recreación --no-deps --no-build de esos dos servicios; sin migraciones ni cambios en BD/MinIO/deployed. Health LAN devuelve ok/database up, captura pública sin token 410 esperado. Puertos 127.0.0.1:5173 y 192.168.1.7:5173 conservados. Test de creación/edición/captura repetido sobre bundle Docker en LAN con API sintética: PASS. No push remoto.
