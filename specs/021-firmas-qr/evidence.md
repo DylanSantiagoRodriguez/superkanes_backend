@@ -68,3 +68,9 @@ Por solicitud del usuario, se integró todo el trabajo acumulado de `feature/021
 - Agente: ya estaba en `main`, en `c8d7898`, sin cambios pendientes.
 - `git diff --exit-code feature/021-firmas-qr HEAD` confirmó en ambos proyectos que el árbol fusionado era exactamente el ya verificado. No se repitieron suites ni se modificó código; este registro es el único cambio documental posterior al merge.
 - Se dejaron los tres repositorios en `main`. No se realizó push, despliegue, ejecución de migraciones ni operación en deployed o en worktrees de release. La migración de firmas sigue pendiente de aplicar en la instalación que se use para pruebas.
+
+## Arranque local solicitado — 2026-12-06
+
+Se actualizaron las imágenes locales desde main mediante `docker compose build backend migrate frontend` y se ejecutó `docker compose up -d --no-build`, reutilizando PostgreSQL y MinIO existentes. El intento inicial de reconstrucción completa se interrumpió para evitar reconstruir almacenamiento innecesariamente. No se eliminaron volúmenes ni se operó deployed.
+
+El servicio separado migrate terminó con código 0; consulta local de `typeorm_migrations` confirmó `Signatures1796500000000`. La aplicación responde en http://127.0.0.1:5173/ y /firmar con HTTP 200; /api/v1/health/ready devuelve status ok y database up. El endpoint público de firma sin token devuelve 410, confirmando disponibilidad de la ruta y rechazo del enlace ausente. El agente existente continúa escuchando en el puerto 8001. Los puertos web/API siguen ligados a loopback; esta URL no es accesible desde un teléfono externo.
