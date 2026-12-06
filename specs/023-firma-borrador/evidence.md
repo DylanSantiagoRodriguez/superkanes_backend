@@ -9,3 +9,9 @@ Node 24.23.0 (/tmp/superkanes-node24/node_modules/node/bin). Build y lint de bac
 - Frontend node test/draft-signature-browser.cjs: API sintética; editar documento sobre modal detalle con entrada real de texto, guardar/crear borrador y generar QR sin cierre, cambios pendientes ocultan firma. node test/navigation-browser.cjs: modal móvil/desktop, refresh detalle/sección, cierre y organización conservados.
 
 La migración nueva cambia únicamente unicidad de firma de historia a revisión+versión, conserva consentimiento y evidencia. Cerrar también cambia versión y requiere otra firma (UI lo informa). Firmas anteriores descargables, nunca transferidas al nuevo contenido. Historias cerradas no se vuelven editables. El cierre inválido de atención muestra guía específica y permite corregir estado sin bloquear todo el formulario.
+
+## Integración y arranque local
+
+Integrado por fast-forward en main de ambos repositorios, con corrección adicional 659fb70 en frontend para refrescar detalle al salir tras guardar para firmar. Build/lint y test de edición repetidos después de esa corrección: PASS, incluida reapertura del documento actualizado. Backend 33b55db.
+
+`docker compose build backend migrate frontend` y `docker compose up -d --no-build` actualizaron servicios locales conservando volúmenes PostgreSQL/MinIO. Frontend se reconstruyó nuevamente tras el último ajuste. migrate exit=0; consulta local confirmó DraftSignatures1796501000000. /api/v1/health/ready responde status ok/database up. `TEST_FRONTEND_URL=http://127.0.0.1:5173 node test/draft-signature-browser.cjs` pasó sobre el bundle servido por Docker con API sintética. No se tocó deployed ni se hizo push remoto.
