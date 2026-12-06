@@ -176,6 +176,7 @@ async function main() {
     await require('./calendar.integration.cjs')({request,owner,org,otherOrg,ids,staffToken,base,adminToken,user});
     await require('./clinical-laboratory.integration.cjs')({request,owner,org,otherOrg,ids,staffToken});
     if (process.env.TEST_STORAGE === 'true') await require('./clinical-document-archive.integration.cjs')({base,request,owner,org,otherOrg,ids,adminToken,staffToken,app});
+    if (process.env.TEST_STORAGE === 'true') await require('./draft-captures.integration.cjs')({base,request,owner,org,otherOrg,ids,adminToken,staffToken,app});
     if (process.env.TEST_STORAGE === 'true') await require('./signatures.integration.cjs')({base,request,owner,org,otherOrg,ids,adminToken,staffToken,app});
     if (process.env.TEST_STORAGE === 'true') await require('./clinical-documents.integration.cjs')({base,request,owner,org,otherOrg,ids,adminToken,staffToken});
     if (process.env.TEST_BROWSER === 'true') await require('../../superkanes_frontend/test/patient-chart-browser.cjs')({base,adminToken,renewedToken:await token(),user});

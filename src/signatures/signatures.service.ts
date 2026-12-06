@@ -10,6 +10,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHmac, randomUUID } from 'node:crypto';
 import { DataSource, EntityManager } from 'typeorm';
+import { CaptureContextDto, captureDocument, canonical } from './draft-capture';
 import { Identity } from '../auth/token.service';
 import {
   Access,
@@ -70,6 +71,111 @@ export class SignaturesService {
     private readonly config: ConfigService,
   ) {}
 
+  async captureContext(
+    identity: Identity,
+    org: string,
+    context: CaptureContextDto,
+  ) {
+    if (identity.issuer !== 'local' || !identity.sessionId)
+      throw new ForbiddenException();
+    const sessions: { platform_admin: boolean }[] = await this.source.query(
+      'SELECT * FROM auth.resolve_session($1,$2)',
+      [identity.sessionId, identity.subject],
+    );
+    if (!sessions[0])
+      throw new GoneException('Sesión del operador no disponible');
+    const current = { ...identity, platformAdmin: sessions[0].platform_admin };
+    return this.access.run(current, org, async (m, a) => {
+      let patient: Row, site: Row;
+      if (context.revision_id) {
+        const target = await this.target(
+          m,
+          a,
+          'historia',
+          context.revision_id,
+          true,
+        );
+        if (target.row.estado !== 'borrador')
+          throw new ConflictException(
+            'La historia cerrada requiere una corrección',
+          );
+        patient = target.patient;
+        site = target.site;
+      } else {
+        if (context.atencion_id) {
+          const attention = await this.find(
+            m,
+            a,
+            'atencion_clinica',
+            context.atencion_id,
+            'update',
+          );
+          const authors: Row[] = await m.query(
+            'SELECT p.id FROM vet.profesional p JOIN vet.membresia b ON b.id=p.membresia_id AND b.organizacion_id=p.organizacion_id WHERE p.organizacion_id=$1 AND b.usuario_id=$2 AND b.activo AND p.id=$3',
+            [org, a.userId, attention.profesional_id],
+          );
+          if (!authors.length) throw new ForbiddenException();
+          context = {
+            ...context,
+            mascota_id: String(attention.mascota_id),
+            sede_id: String(attention.sede_id),
+          };
+        }
+        if (!context.mascota_id || !context.sede_id)
+          throw new BadRequestException(
+            'Selecciona mascota y sede antes de capturar la firma',
+          );
+        patient = await this.find(m, a, 'mascota', context.mascota_id);
+        site = await this.find(m, a, 'sede', context.sede_id);
+        for (const [name, action] of [
+          ['atencion_clinica', 'create'],
+          ['revision_clinica', 'create'],
+          ['revision_clinica', 'update'],
+        ] as const) {
+          const grants = this.access.authorize(a, resource(name), action);
+          if (!grants.has(null) && !grants.has(String(site.id)))
+            throw new ForbiddenException();
+        }
+        const authors: Row[] = await m.query(
+          'SELECT p.id FROM vet.profesional p JOIN vet.membresia b ON b.id=p.membresia_id AND b.organizacion_id=p.organizacion_id WHERE p.organizacion_id=$1 AND b.usuario_id=$2 AND b.activo',
+          [org, a.userId],
+        );
+        if (!authors.length)
+          throw new ForbiddenException('Profesional no habilitado');
+      }
+      for (const action of ['read', 'create'] as const)
+        this.scope(a, 'archivo', action, 'r', []);
+      const tutors = await this.tutors(m, a, patient, site, true);
+      return { patient, site, tutors, identity: current };
+    });
+  }
+  verifyCapturedDocument(
+    identity: Identity,
+    org: string,
+    id: string,
+    patientId: string,
+    siteId: string,
+    content: string,
+    attentionId?: string,
+  ) {
+    return this.access.run(identity, org, async (m, a) => {
+      const target = await this.target(m, a, 'historia', id, true);
+      if (
+        (attentionId && target.parent.id !== attentionId) ||
+        target.row.estado !== 'borrador' ||
+        target.patient.id !== patientId ||
+        target.site.id !== siteId ||
+        canonical(captureDocument(target.row)) !== content
+      )
+        throw new ConflictException(
+          'El documento cambió desde la captura. Solicita una firma nueva.',
+        );
+      return target.row;
+    });
+  }
+  captureToken(id: string) {
+    return this.token(`capture:${id}`);
+  }
   private kind(value: string): Kind {
     if (value !== 'historia' && value !== 'consentimiento')
       throw new BadRequestException('Tipo de documento inválido');

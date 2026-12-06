@@ -1,3 +1,9 @@
+import { DraftCapturesService } from './draft-captures.service';
+import {
+  CaptureDto,
+  CaptureContextDto,
+  AttachCaptureDto,
+} from './draft-capture';
 import {
   Body,
   Controller,
@@ -42,7 +48,98 @@ function stream(
 @Controller('signatures')
 @UseFilters(DatabaseErrorFilter)
 export class SignaturesController {
-  constructor(private readonly service: SignaturesService) {}
+  constructor(
+    private readonly service: SignaturesService,
+    private readonly captures: DraftCapturesService,
+  ) {}
+
+  @Post('captures/options')
+  @Header('Cache-Control', 'private, no-store')
+  captureOptions(
+    @Req() req: AuthenticatedRequest,
+    @Headers('x-organization-id') org: string,
+    @Body() dto: CaptureContextDto,
+  ) {
+    return this.captures.options(req.identity, uuid(org), dto);
+  }
+  @Post('captures')
+  @Header('Cache-Control', 'private, no-store')
+  captureCreate(
+    @Req() req: AuthenticatedRequest,
+    @Headers('x-organization-id') org: string,
+    @Headers('idempotency-key') key: string,
+    @Body() dto: CaptureDto,
+  ) {
+    return this.captures.create(req.identity, uuid(org), dto, uuid(key));
+  }
+  @Get('captures/:id')
+  @Header('Cache-Control', 'private, no-store')
+  captureStatus(
+    @Req() req: AuthenticatedRequest,
+    @Headers('x-organization-id') org: string,
+    @Param('id') id: string,
+  ) {
+    return this.captures.status(req.identity, uuid(org), uuid(id));
+  }
+  @Post('captures/:id/cancel')
+  captureCancel(
+    @Req() req: AuthenticatedRequest,
+    @Headers('x-organization-id') org: string,
+    @Param('id') id: string,
+  ) {
+    return this.captures.cancel(req.identity, uuid(org), uuid(id));
+  }
+  @Post('captures/:id/attach')
+  @Header('Cache-Control', 'private, no-store')
+  captureAttach(
+    @Req() req: AuthenticatedRequest,
+    @Headers('x-organization-id') org: string,
+    @Param('id') id: string,
+    @Headers('if-match') etag: string,
+    @Body() dto: AttachCaptureDto,
+  ) {
+    return this.captures.attach(
+      req.identity,
+      uuid(org),
+      uuid(id),
+      dto.revision_id,
+      etag,
+    );
+  }
+  @Get('captures/:id/image')
+  async captureImage(
+    @Req() req: AuthenticatedRequest,
+    @Headers('x-organization-id') org: string,
+    @Param('id') id: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return stream(
+      await this.captures.image(req.identity, uuid(org), uuid(id)),
+      res,
+    );
+  }
+  @Public()
+  @Get('public/capture-view')
+  @Header('Cache-Control', 'no-store')
+  captureView(@Headers('x-signature-token') token: string) {
+    return this.captures.view(token);
+  }
+  @Public()
+  @Post('public/capture-submit')
+  @Header('Cache-Control', 'no-store')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 1024 * 1024, files: 1, fields: 0 },
+    }),
+  )
+  captureSubmit(
+    @Headers('x-signature-token') token: string,
+    @Headers('idempotency-key') key: string,
+    @UploadedFile() file?: { buffer: Buffer },
+  ) {
+    return this.captures.submit(token, uuid(key), file?.buffer);
+  }
 
   @Public()
   @Get('public/view')
