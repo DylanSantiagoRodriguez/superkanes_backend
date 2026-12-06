@@ -1,0 +1,13 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ResourceAccessModule } from '../../resources/resource-access.module';
+import { petshopEntities } from './entities/petshop.entities';
+import { PetshopAccessService } from './petshop-access.service';
+import { PetshopController } from './petshop.controller';
+
+@Module({
+  imports: [ResourceAccessModule, TypeOrmModule.forFeature(petshopEntities)],
+  providers: [PetshopAccessService],
+  controllers: [PetshopController],
+})
+export class PetshopModule {}

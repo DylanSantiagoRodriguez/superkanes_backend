@@ -1,3 +1,4 @@
+import { PetshopModule } from './modules/petshop/petshop.module';
 import { SignaturesModule } from './signatures/signatures.module';
 import { ClinicalModule } from './clinical/clinical.module';
 import { StorageModule } from './storage/storage.module';
@@ -27,6 +28,7 @@ import { DomainModule } from './modules/domain.module';
     ClinicalModule,
     StorageModule,
     SignaturesModule,
+    PetshopModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

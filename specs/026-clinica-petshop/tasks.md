@@ -10,19 +10,19 @@
 
 ## Phase 2: Fundamentos
 
-- [ ] T003 Escribir pruebas de límites exactos, rechazo de fracciones y promedio half-up en superkanes_backend/src/modules/petshop/petshop-money.spec.ts antes de utilidades (FR-011–013).
-- [ ] T004 Crear superkanes_backend/src/modules/petshop/petshop-money.ts y petshop.dto.ts: montos string, precio/costo 0–999999999999, total 0–9999999999999999, cantidades enteras 1–1000000000, ajustes magnitud 1–1000000000, motivo 3–500, nombre 1–160, SKU uppercase trim 1–64, descripción nullable hasta 2000, whitelist, fechas válidas y paginación 1–100 (FR-004/006–008/010–013/017/022).
-- [ ] T005 Añadir superkanes_backend/src/database/migrations/1796600000000-petshop.ts con producto/existencia/venta/línea/movimiento/operación, FKs compuestas, UUID auditable, RLS, inmutabilidad, saldo y umbral 0–1000000000, unicidad SKU y movimiento compensatorio, precio numeric(12,0), subtotal/total numeric(16,0), trigger saldo sin UPDATE API, recuperación no destructiva; registrar en src/database/migration-data-source.ts (FR-004–009/014–017/021/023).
-- [ ] T006 Definir entidades explícitas de las seis tablas en superkanes_backend/src/modules/petshop/entities/petshop.entities.ts y módulo en petshop.module.ts, registrarlo en src/app.module.ts sin exponer CRUD (FR-021).
-- [ ] T007 Implementar permisos/scopes/sedes e idempotencia permanente con bloqueo/hash/replay autorizado en superkanes_backend/src/modules/petshop/petshop-access.service.ts y petshop-permissions.ts; añadir códigos a src/resources/resource-registry.ts conservando 47 recursos (FR-002/015/018/021).
+- [x] T003 Escribir pruebas de límites exactos, rechazo de fracciones y promedio half-up en superkanes_backend/src/modules/petshop/petshop-money.spec.ts antes de utilidades (FR-011–013).
+- [x] T004 Crear superkanes_backend/src/modules/petshop/petshop-money.ts y petshop.dto.ts: montos string, precio/costo 0–999999999999, total 0–9999999999999999, cantidades enteras 1–1000000000, ajustes magnitud 1–1000000000, motivo 3–500, nombre 1–160, SKU uppercase trim 1–64, descripción nullable hasta 2000, whitelist, fechas válidas y paginación 1–100 (FR-004/006–008/010–013/017/022).
+- [x] T005 Añadir superkanes_backend/src/database/migrations/1796600000000-petshop.ts con producto/existencia/venta/línea/movimiento/operación, FKs compuestas, UUID auditable, RLS, inmutabilidad, saldo y umbral 0–1000000000, unicidad SKU y movimiento compensatorio, precio numeric(12,0), subtotal/total numeric(16,0), trigger saldo sin UPDATE API, recuperación no destructiva; registrar en src/database/migration-data-source.ts (FR-004–009/014–017/021/023).
+- [x] T006 Definir entidades explícitas de las seis tablas en superkanes_backend/src/modules/petshop/entities/petshop.entities.ts y módulo en petshop.module.ts, registrarlo en src/app.module.ts sin exponer CRUD (FR-021).
+- [x] T007 Implementar permisos/scopes/sedes e idempotencia permanente con bloqueo/hash/replay autorizado en superkanes_backend/src/modules/petshop/petshop-access.service.ts y petshop-permissions.ts; añadir códigos a src/resources/resource-registry.ts conservando 47 recursos (FR-002/015/018/021).
 
 ## Phase 3: User Story 1 - Separar navegación (Priority: P1)
 
 **Goal**: sesión/organización comunes, dominios autorizados y administración compartida.
 **Independent Test**: usuarios clínica/petshop/mixto y cambio de organización con formulario.
 
-- [ ] T008 [US1] Preparar escenarios de permisos/contexto en superkanes_backend/test/petshop.integration.cjs, invocados desde test/crud.integration.cjs antes de desactivar membresía; fixtures propios (FR-002/018, SC-003/006).
-- [ ] T009 [US1] Exponer GET context con acciones/sedes autorizadas en superkanes_backend/src/modules/petshop/petshop.controller.ts y petshop-access.service.ts (FR-002/018).
+- [x] T008 [US1] Preparar escenarios de permisos/contexto en superkanes_backend/test/petshop.integration.cjs, invocados desde test/crud.integration.cjs antes de desactivar membresía; fixtures propios (FR-002/018, SC-003/006).
+- [x] T009 [US1] Exponer GET context con acciones/sedes autorizadas en superkanes_backend/src/modules/petshop/petshop.controller.ts y petshop-access.service.ts (FR-002/018).
 - [ ] T010 [US1] Crear cliente/tipos Petshop en superkanes_frontend/src/features/petshop/api.ts y types.ts sobre shared/api/http.ts, con códigos recuperables, abort y expiración existente (FR-003/022).
 - [ ] T011 [US1] Integrar selector de área, primera sección autorizada, administración común incluida sede y reset por organización en superkanes_frontend/src/features/workspace/Workspace.tsx y model.ts, shared/layout/AppShell.tsx, preservando render clínico y guard (FR-001–003/018, SC-006).
 

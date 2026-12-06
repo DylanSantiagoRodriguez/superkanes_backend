@@ -1,3 +1,4 @@
+import { PETSHOP_PERMISSIONS } from '../modules/petshop/petshop-permissions';
 import { NotFoundException } from '@nestjs/common';
 import type { EntityTarget } from 'typeorm';
 import { entitiesByTable, domainEntities } from '../modules/domain-entities';
@@ -147,6 +148,7 @@ export function resource(name: string): Resource {
 }
 export function permissionCodes(): string[] {
   return [
+    ...PETSHOP_PERMISSIONS,
     'orden_laboratorio.read',
     'orden_laboratorio.create',
     'orden_laboratorio.update',

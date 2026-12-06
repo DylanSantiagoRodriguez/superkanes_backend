@@ -233,6 +233,7 @@ async function main() {
     const [secondSite] = await owner.query("INSERT INTO vet.sede(organizacion_id,nombre,codigo) VALUES($1,'Otra sede','02') RETURNING id", [org]);
     await owner.query('UPDATE vet.asignacion_rol SET sede_id=$1 WHERE id=$2', [secondSite.id, ids.asignacion_rol]);
     await request('GET', `/revision_clinica/${ids.revision_clinica}`, undefined, 404, { Authorization: `Bearer ${staffToken}` });
+    await require('./petshop.integration.cjs')({base,owner,org,otherOrg,ids,adminToken,staffToken,app});
     await owner.query('UPDATE vet.membresia SET activo=false WHERE id=$1', [ids.membresia]);
     await request('GET', '/tutor', undefined, 403, { Authorization: `Bearer ${staffToken}` });
     const docs = await (await fetch(`${base}/api/docs-json`)).json();

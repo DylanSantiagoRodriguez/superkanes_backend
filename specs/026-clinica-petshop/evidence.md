@@ -40,3 +40,10 @@ Se añadirán comandos, resultados, fallos corregidos y límites conforme se eje
 Plan/checklist/tasks: scripts oficiales setup-plan, check-prerequisites --template checklist-template y setup-tasks correctos. Investigación acotada con tres agentes según skill plan, sin cambios de aplicación. Generados contratos/modelo/research/quickstart y 34 tareas; formato validado. Analyze ejecutado en lectura: 23 FR + 6 SC, cobertura 29/29, 34 tareas, cero ambigüedades/duplicaciones/hallazgos críticos o tareas sin requisito. No remediaciones pendientes.
 
 Gate implement: requirements.md 16/16; integrity-ux.md 0/16 (revisor). Usuario autorizó expresamente continuar dejando el checklist personalizado pendiente para revisión humana. No se cambian sus marcas ni se interpreta como revisión aprobada. Esta autorización persiste en pases posteriores.
+
+### Fundamentos y contexto
+
+- `npm test -- --runInBand petshop-money.spec.ts`: rojo inicial por módulo ausente (TDD); después 7/7 aprobadas, incluido total mayor a MAX_SAFE_INTEGER y promedio half-up.
+- `npm run build` y `npm run lint`: aprobados con Node 24.23.0.
+- `DB_HOST=127.0.0.1 POSTGRES_PORT=5432 S3_ENABLED=true S3_ENDPOINT=http://127.0.0.1:9000 npm run test:crud`: primer intento detectó CASE sin paréntesis en función de migración; corregido antes de aplicar en ningún entorno compartido. Diagnóstico en otra BD temporal eliminada. Segundo intento aprobado: 547 comprobaciones HTTP clínicas/administrativas más 3 HTTP Petshop/contexto, con migración completa en base efímera. 47 recursos y 44 altas genéricas intactos. Esto aún no prueba operaciones comerciales ni navegador.
+- Ignore files existentes protegen dependencias, dist, .env/secretos y resultados. No publicación npm ni nueva infraestructura.

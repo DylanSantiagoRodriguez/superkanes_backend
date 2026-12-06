@@ -1,3 +1,4 @@
+import { Petshop1796600000000 } from './migrations/1796600000000-petshop';
 import { DraftSignatures1796501000000 } from './migrations/1796501000000-draft-signatures';
 import { Signatures1796500000000 } from './migrations/1796500000000-signatures';
 import { GroomingReservations1794900000000 } from './migrations/1794900000000-grooming-reservations';
@@ -59,6 +60,7 @@ export default new DataSource({
     GroomingReservations1794900000000,
     Signatures1796500000000,
     DraftSignatures1796501000000,
+    Petshop1796600000000,
   ],
   logging: ['error', 'migration'],
   extra: { max: 1, connectionTimeoutMillis: 10000 },
