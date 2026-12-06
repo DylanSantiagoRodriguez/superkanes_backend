@@ -1,3 +1,4 @@
+import { PetshopMetricsService } from './petshop-metrics.service';
 import { PetshopSalesService } from './petshop-sales.service';
 import { PetshopCatalogService } from './petshop-catalog.service';
 import { PetshopInventoryService } from './petshop-inventory.service';
@@ -15,6 +16,7 @@ import { PetshopController } from './petshop.controller';
     PetshopCatalogService,
     PetshopInventoryService,
     PetshopSalesService,
+    PetshopMetricsService,
   ],
   controllers: [PetshopController],
 })

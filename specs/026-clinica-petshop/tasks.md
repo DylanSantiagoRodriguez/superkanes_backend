@@ -57,14 +57,14 @@
 **Goal**: agregaciones reales completas, fechas Bogotá y sedes autorizadas.
 **Independent Test**: >25 ventas, dos sedes, medianoche, anulaciones, cero y stock bajo actual.
 
-- [ ] T026 [US4] Escribir fixtures/agregados esperados y límites temporales en superkanes_backend/test/petshop.integration.cjs (FR-019/020, SC-005).
-- [ ] T027 [US4] Implementar sumas/conteo/unidades/ticket exacto/top/recientes/stock bajo con scopes y fechas en superkanes_backend/src/modules/petshop/petshop-metrics.service.ts y petshop.controller.ts; no duplicar totales por joins (FR-019/020).
-- [ ] T028 [US4] Implementar panel/filtros/estados vacíos y etiqueta de stock actual en superkanes_frontend/src/features/petshop/Dashboard.tsx y PetshopWorkspace.tsx (FR-019/020/022).
-- [ ] T029 [US4] Ejecutar métricas sobre conjunto completo real y registrar resultados en superkanes_backend/specs/026-clinica-petshop/evidence.md antes del commit de panel (SC-005).
+- [x] T026 [US4] Escribir fixtures/agregados esperados y límites temporales en superkanes_backend/test/petshop.integration.cjs (FR-019/020, SC-005).
+- [x] T027 [US4] Implementar sumas/conteo/unidades/ticket exacto/top/recientes/stock bajo con scopes y fechas en superkanes_backend/src/modules/petshop/petshop-metrics.service.ts y petshop.controller.ts; no duplicar totales por joins (FR-019/020).
+- [x] T028 [US4] Implementar panel/filtros/estados vacíos y etiqueta de stock actual en superkanes_frontend/src/features/petshop/Dashboard.tsx y PetshopWorkspace.tsx (FR-019/020/022).
+- [x] T029 [US4] Ejecutar métricas sobre conjunto completo real y registrar resultados en superkanes_backend/specs/026-clinica-petshop/evidence.md antes del commit de panel (SC-005).
 
 ## Phase 7: Verificación y entrega
 
-- [ ] T030 Crear y ejecutar superkanes_frontend/test/petshop-browser.cjs desde harness backend: UI→PostgreSQL completo, pérdida real de respuesta, stock insuficiente, móvil, guard, renovación y organización con respuesta tardía (SC-001/002/006).
+- [x] T030 Crear y ejecutar superkanes_frontend/test/petshop-browser.cjs desde harness backend: UI→PostgreSQL completo, pérdida real de respuesta, stock insuficiente, móvil, guard, renovación y organización con respuesta tardía (SC-001/002/006).
 - [ ] T031 Ejecutar build/lint ambos, unit/e2e/auth backend y CRUD con fixtures locales, regresiones clínica/peluquería/firmas; registrar fallos/soluciones/omisiones en superkanes_backend/specs/026-clinica-petshop/evidence.md (SC-001–006).
 - [ ] T032 Documentar uso/permisos/migración/recuperación en superkanes_backend/README.md y superkanes_frontend/README.md, y descripciones PR con bases y dependencias en superkanes_backend/specs/026-clinica-petshop/pr-backend.md y pr-frontend.md (FR-021).
 - [ ] T033 Ejecutar converge sobre spec/plan/tasks, resolver brechas mediante nuevas tareas sin marcar pendientes terminadas y registrar resultado en superkanes_backend/specs/026-clinica-petshop/evidence.md (FR-001–023, SC-001–006).

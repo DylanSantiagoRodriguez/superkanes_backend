@@ -1,3 +1,4 @@
+import { PetshopMetricsService } from './petshop-metrics.service';
 import { PetshopSalesService } from './petshop-sales.service';
 import { SaleDto, CancelSaleDto } from './petshop.dto';
 import { Body, Param, Patch, Post, Query } from '@nestjs/common';
@@ -29,6 +30,7 @@ export class PetshopController {
     private readonly catalog: PetshopCatalogService,
     private readonly inventory: PetshopInventoryService,
     private readonly sales: PetshopSalesService,
+    private readonly metrics: PetshopMetricsService,
   ) {}
   @Get('context')
   context(
@@ -170,5 +172,13 @@ export class PetshopController {
     @Headers('if-match') v: string,
   ) {
     return this.sales.cancel(r.identity, uuid(o), uuid(id), b, uuid(k), v);
+  }
+
+  @Get('metricas') metricsSummary(
+    @Req() r: AuthenticatedRequest,
+    @Headers('x-organization-id') o: string,
+    @Query() q: PetshopQueryDto,
+  ) {
+    return this.metrics.get(r.identity, uuid(o), q);
   }
 }

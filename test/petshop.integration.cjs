@@ -144,11 +144,51 @@ module.exports = async function petshop({base, owner, org, otherOrg, ids, adminT
   assert.equal((await owner.query('SELECT count(*)::int AS n FROM vet.petshop_venta WHERE organizacion_id=$1',[org]))[0].n,beforeSales.n);
   assert.equal((await owner.query('SELECT id FROM vet.petshop_operacion WHERE clave=$1',[rollbackKey])).length,0);
   for(const p of rollProducts)assert.equal((await readStock(p.id)).cantidad,2);
+  // Métricas: conjunto histórico sintético mayor que una página, sin editar ventas existentes.
+  const metricProduct=await createProduct('PS-METRICS','1');
+  for(const site of [ids.sede,siteB.id]) await request('POST','/entradas',{...receipt,producto_id:metricProduct.id,sede_id:site,cantidad:20000,costo_unitario:'0'},201);
+  const metricActor=JSON.parse(Buffer.from(adminToken.split('.')[1],'base64url')).sub;
+  async function historicalSale(when,price,site=ids.sede,quantity=1) {
+    return owner.transaction(async manager=>{
+      await manager.query("SELECT set_config('app.organizacion_id',$1,true),set_config('app.usuario_id',$2,true)",[org,metricActor]);
+      const [v]=await manager.query('INSERT INTO vet.petshop_venta(organizacion_id,sede_id,total,creado_por,creado_en) VALUES($1,$2,$3,$4,$5) RETURNING *',[org,site,(BigInt(price)*BigInt(quantity)).toString(),metricActor,when]);
+      await manager.query('INSERT INTO vet.petshop_venta_linea(organizacion_id,venta_id,producto_id,nombre,sku,cantidad,precio,subtotal) VALUES($1,$2,$3,$4,$5,$7,$6,$8)',[org,v.id,metricProduct.id,metricProduct.nombre,metricProduct.sku,price,quantity,(BigInt(price)*BigInt(quantity)).toString()]);
+      await manager.query("INSERT INTO vet.petshop_movimiento(organizacion_id,producto_id,sede_id,tipo,cantidad,nombre,sku,motivo,fecha,venta_id,creado_por) VALUES($1,$2,$3,'venta',$9,$4,$5,'Venta sintética histórica',$6,$7,$8)",[org,metricProduct.id,site,metricProduct.nombre,metricProduct.sku,new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota'}).format(new Date(when)),v.id,metricActor,-quantity]);
+      return v;
+    });
+  }
+  const historic=[];
+  for(let i=0;i<30;i++)historic.push(await historicalSale(new Date(Date.parse('2026-01-02T05:00:00Z')+i*60000).toISOString(),'1'));
+  await historicalSale('2026-01-02T04:59:59Z','7');
+  await historicalSale('2026-01-03T05:00:00Z','1');
+  await historicalSale('2026-01-03T06:00:00Z','2');
+  await historicalSale('2026-01-02T10:00:00Z','99',siteB.id);
+  await request('POST',`/ventas/${historic[1].id}/anular`,cancelBody,201,{'If-Match':'"1"'});
+  const metricStock=await readStock(metricProduct.id);
+  await request('PATCH',`/inventario/${ids.sede}/${metricProduct.id}/umbral`,{umbral:20000},200,{'If-Match':`"${metricStock.version}"`});
+  const metrics=(await request('GET','/metricas?desde=2026-01-02&hasta=2026-01-02&limit=1')).data;
+  assert.deepEqual([metrics.importe,metrics.numero_ventas,metrics.unidades,metrics.ticket_promedio],['128','30','30','4']);
+  assert.equal(metrics.top_productos[0].producto_id,metricProduct.id);assert.equal(metrics.top_productos[0].unidades,'30');assert.equal(metrics.ventas_recientes.length,10);
+  const localMetrics=(await request('GET',`/metricas?desde=2026-01-02&hasta=2026-01-02&sede_id=${ids.sede}`,undefined,200,scoped)).data;
+  assert.equal(localMetrics.importe,'29');assert.equal(localMetrics.numero_ventas,'29');assert.equal(localMetrics.unidades,'29');
+  await request('GET',`/metricas?sede_id=${siteB.id}`,undefined,403,scoped);
+  await request('GET','/metricas',undefined,403,{Authorization:`Bearer ${staffToken}`});
+  const half=(await request('GET',`/metricas?desde=2026-01-03&hasta=2026-01-03&sede_id=${ids.sede}`)).data;
+  assert.equal(half.importe,'3');assert.equal(half.ticket_promedio,'2');
+  await historicalSale('2026-01-04T05:00:00Z','999999999999',ids.sede,10000);
+  const large=(await request('GET','/metricas?desde=2026-01-04&hasta=2026-01-04')).data;
+  assert.equal(large.importe,'9999999999990000');assert.equal(large.ventas_recientes[0].total,'9999999999990000');
+  assert.equal(typeof large.stock_bajo[0].precio,'string');
+  const empty=(await request('GET','/metricas?desde=2025-01-01&hasta=2025-01-01')).data;
+  assert.deepEqual([empty.importe,empty.numero_ventas,empty.unidades,empty.ticket_promedio],['0','0','0','0']);
+  assert.equal(empty.total_stock_bajo,metrics.total_stock_bajo);assert.ok(BigInt(metrics.total_stock_bajo)>0n);
+  await request('GET','/metricas?desde=2026-01-03&hasta=2026-01-02',undefined,400);
+  assert.equal((await request('GET','/metricas?desde=2026-01-02&hasta=2026-01-02',undefined,200,{'X-Organization-Id':otherOrg})).data.importe,'0');
   if(process.env.TEST_PETSHOP_BROWSER==='true') {
     const rootUser=JSON.parse(Buffer.from(adminToken.split('.')[1],'base64url')).sub, renewedSession=randomUUID();
     await owner.query("INSERT INTO auth.session(id,usuario_id,credential_version,expires_at) VALUES($1,$2,1,now()+interval '1 day')",[renewedSession,rootUser]);
     const renewedToken=await new SignJWT({sid:renewedSession}).setProtectedHeader({alg:'HS256',typ:'at+jwt'}).setIssuer('integration-api').setAudience('integration').setSubject(rootUser).setJti(randomUUID()).setIssuedAt().setExpirationTime('1h').sign(Buffer.from(process.env.AUTH_JWT_SECRET,'base64'));
-    await require('../../superkanes_frontend/test/petshop-browser.cjs')({base,org,adminToken,site:ids.sede,renewedToken,petToken,petUser});
+    await require('../../superkanes_frontend/test/petshop-browser.cjs')({base,org,otherOrg,adminToken,site:ids.sede,renewedToken,petToken,petUser});
   }
-  console.log(`OK Petshop: ${checks} comprobaciones HTTP (contexto, inventario, ventas, concurrencia y anulación).`);
+  console.log(`OK Petshop: ${checks} comprobaciones HTTP (contexto, inventario, ventas, concurrencia, anulación y métricas).`);
 };
