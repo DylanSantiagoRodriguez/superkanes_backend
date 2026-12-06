@@ -1,0 +1,42 @@
+# Evidencia — 026 Clínica y Petshop
+
+Fecha de trabajo: 2026-12-06, America/Bogota. Solo desarrollo y commits locales. Este documento distingue verificación ejecutada de trabajo pendiente.
+
+## Bases y preservación
+
+| Repositorio | Rama inicial | SHA inicial | Cambios pendientes | Upstream tras fetch | Divergencia local/remota |
+|---|---|---|---|---|---|
+| backend | main | 8b9a2a5e2e69038de5cc0b87ff10bc253412b563 | ninguno | origin/main, 3b8014a8d2e15e45b0fab67fcb170ad5d6de06ba | 26 / 8 |
+| frontend | main | 8139c7cca2b3453273f62a15ed81333c2f180bfd | ninguno | origin/main, mismo SHA | 0 / 0 |
+| raíz | no existe Git | — | no aplica | — | — |
+
+`git status --short --branch`, `git rev-parse HEAD`, `git branch -vv`, `git remote -v`, `git fetch origin`, `git rev-list --left-right --count HEAD...origin/main` y `git log --left-right --cherry-mark --oneline HEAD...origin/main` ejecutados por repositorio. Fetch actualiza referencias sin integrar. Merge-base backend: `6919847da02fd5ec555cc09008b41eacff8b8ac6`. Los 26 commits locales contienen funcionalidades clínicas, firmas y SDD que hay que conservar; ocho remotos incluyen merges/documentación y hay parches equivalentes en ambos lados. No se presupone sincronización ni se resuelve divergencia automáticamente.
+
+Decisión: ramas `026-clinica-petshop` creadas desde ambos HEAD locales limpios. Sin necesidad de worktrees ni trasladar trabajo previo. La revisión backend debe comparar desde el SHA inicial, no abrir un PR directo contra origin/main divergente. Futuro integrador debe establecer una base revisada con los incrementos anteriores; frontend depende del contrato nuevo del backend. Nunca añadir repositorios hijos a raíz. Sin pull, merge, rebase, reset, force-push, despliegue ni publicación.
+
+## Inspección y hechos
+
+Leídos AGENTS raíz/backend (no hay otros aplicables), constitución canónica, README de ambos y las nueve skills oficiales solicitadas. No existe `.specify/extensions.yml`: no hay hooks registrados para las fases.
+
+- `src/auth/auth.guard.ts` y `token.service.ts`: JWT y sesión verificada; acceso en memoria y refresh HttpOnly en frontend.
+- `src/resources/resource-access.service.ts`: identidad/membresía, organización activa, scopes de sede y EntityManager de una única transacción con set_config local.
+- `src/resources/resource-registry.ts`: permisos y catálogo clínico existentes; no incorporar stock ni ventas al CRUD genérico.
+- `src/resources/resource-persistence.service.ts` / `resource-validation.ts`: Idempotency-Key, hash, bloqueo y If-Match. Catálogo global de permisos y roles reutilizables.
+- `src/database/migrations/*`: migraciones explícitas, RLS organizacional, claves compuestas, auditoría y rol limitado `superkanes_app`.
+- `src/features/workspace/Workspace.tsx`, `shared/layout/AppShell.tsx`, `shared/api/http.ts`: UI compartida, remontaje por organización, evento cancelable `superkanes:before-navigation`, transporte/errores compartidos.
+- `test/crud.integration.cjs` y pruebas de navegador frontend: HTTP/JWT/PostgreSQL reales con base temporal, fixtures sintéticos y limpieza; almacenamiento opcional local.
+
+## Decisiones, hipótesis y validaciones documentales
+
+- Node predeterminado del host era 26.11.1; se usará el binario disponible `~/.npm/_npx/387698761821791d/node_modules/node/bin/node`, verificado `v24.23.0`, anteponiéndolo al PATH de todos los comandos Node/npm.
+- Constitución 2.8.0 → 2.9.0, ampliación MINOR autorizada de dominio/integridad; preserva 001–025. Resolvedor oficial ejecutado, diff revisado y `git diff --check` aprobado. Informe temporal retirado antes del commit `46f009c`.
+- Specify: resolvedor oficial de spec, feature_directory persistido localmente, alcance único 026. Clarify: script paths-only correcto. Tres preguntas agrupadas según encargo, todas respondidas; sin preguntas monetarias pendientes. Checklist incorporado 16/16 tras revalidación.
+- Hechos, decisiones y supuestos están separados en spec. Disponibilidad de servicios y regresión de UI todavía son hipótesis hasta ejecutar pruebas.
+
+## Registro de ejecución
+
+Se añadirán comandos, resultados, fallos corregidos y límites conforme se ejecuten. Ninguna prueba de aplicación se considera aprobada por esta inspección documental.
+
+Plan/checklist/tasks: scripts oficiales setup-plan, check-prerequisites --template checklist-template y setup-tasks correctos. Investigación acotada con tres agentes según skill plan, sin cambios de aplicación. Generados contratos/modelo/research/quickstart y 34 tareas; formato validado. Analyze ejecutado en lectura: 23 FR + 6 SC, cobertura 29/29, 34 tareas, cero ambigüedades/duplicaciones/hallazgos críticos o tareas sin requisito. No remediaciones pendientes.
+
+Gate implement: requirements.md 16/16; integrity-ux.md 0/16 (revisor). Usuario autorizó expresamente continuar dejando el checklist personalizado pendiente para revisión humana. No se cambian sus marcas ni se interpreta como revisión aprobada. Esta autorización persiste en pases posteriores.
