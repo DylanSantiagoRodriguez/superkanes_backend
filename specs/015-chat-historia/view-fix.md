@@ -1,0 +1,4 @@
+# Corrección de presentación clínica
+El usuario confirmó que la creación seguía abriendo un popup. Los editores raíz de atención/revisión deben sustituir la vista de trabajo por una sección dedicada, con URL de edición y regreso; nunca usar dialog ni backdrop para el editor principal. Los formularios auxiliares de mascota/tutor mantienen diálogos. Mantener el chat y los contratos de guardado. Recargar pierde el borrador con advertencia; no se promete rehidratación por URL.
+
+Implementado: sección dedicada mediante portal, vista anterior oculta, hash de edición, botón Volver y guardia de cambios al retroceder. Compilación Node 24 aprobada. Lint sin errores; advertencia de actualización de ref durante render corregida moviéndola a efecto. Imagen frontend reconstruida y activada sin reiniciar dependencias. Pendiente verificación visual; no se afirma recorrido de navegador probado.

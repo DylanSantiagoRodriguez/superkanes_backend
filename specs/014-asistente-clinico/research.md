@@ -1,0 +1,8 @@
+# Investigación y decisiones
+- Decisión: corpus veterinary-dataset, confirmado por el usuario. No reutilizar historias privadas. El agente de investigación verificó contratos backend y descartó acceso directo a DB; solo /auth/me y /resources/atencion_clinica/autor para autorización cloud. /autor comprueba perfil/permisos, no licencia externa.
+- Decisión: Chroma con embeddings multilingües y RRF léxico; corpus pequeño, infraestructura ya instalada. Manifest inmutable identifica modelo/dimensiones/chunking y referencias; no reutilizar demo viajes. Alternativa JSON posible pero no seleccionada para runtime final.
+- Decisión: limitar 2 fragmentos por artículo y 6 por consulta; filtrar especie antes de seleccionar. Parámetros iniciales no equivalen a optimización clínica. Medir cobertura y abstención con casos sintéticos; revisión veterinaria antes de uso asistencial.
+- Decisión: llamadas sin memoria. La documentación LangGraph distingue estado y persistencia; aquí no se necesita conversación durable (https://docs.langchain.com/oss/python/langgraph/add-memory).
+- Decisión: secretos via entorno/plataforma, sin .env en imagen; Container Apps admite secretref y rotación con nueva revisión/reinicio (https://learn.microsoft.com/en-us/azure/container-apps/manage-secrets). No crear Key Vault sin necesidad.
+- Decisión: los artículos no validados siguen identificados como exploratorios. No asignar manual_validation=true ni aprobar licencias automáticamente. Comprobar hashes y licencia ya registrada.
+- Decisión: no prescripción/dosis, no certeza numérica y no entrenamiento. La confianza de recuperación se usa solo internamente. Las advertencias no sustituyen verificar citas, especies y formato.

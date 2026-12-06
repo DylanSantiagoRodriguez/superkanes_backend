@@ -1,13 +1,17 @@
 <!--
-Sync Impact Report: 2.0.0 -> 2.1.0 (2026-11-17, America/Bogota).
-Añade flujo Codex Brownfield y versionado del workspace; conserva principios de dominio.
-Plantillas existentes revisadas y preservadas. Afecta 007 y futuros incrementos.
-001–006 conservan alcance histórico. README y AGENTS alineados.
+Sync Impact Report: 2.1.0 -> 2.2.0 (2026-12-03, America/Bogota).
+Añade excepción acotada para el asistente Python existente en agente, solicitado por el usuario.
+014 documenta corpus público, consultas efímeras, evidencia e incertidumbre; no cambia contratos de dominio.
+Especificaciones anteriores conservan su alcance histórico. Plantillas conservadas.
 -->
 
 # Constitución del Proyecto: SUPERKANES
 
-Versión: 2.1.0 · Fecha: 17 de noviembre de 2026
+Versión: 2.6.0 · Fecha: 4 de diciembre de 2026
+
+Excepción de demostración (017, autorizada el 4 de diciembre de 2026): una página pública separada puede consultar el agente sin sesión, exclusivamente con un formulario/documento ficticio y efímero del visitante. No consulta ni escribe la API de negocio, no usa historias privadas y no altera autorización de rutas existentes. Se habilita explícitamente por configuración y tiene límites de solicitudes. El usuario autoriza su publicación en Azure de prueba.
+
+Cambio 2.3.0 (015, autorizado por el usuario): el chat puede recibir el borrador clínico visible, incluido el documento, de forma efímera al consultar. No incorpora historias privadas al índice. Se permite orientación farmacológica bibliográfica para evaluación del veterinario, con fuentes verificables y datos clínicos suficientes; debe abstenerse de dosis sin respaldo. No emite prescripciones ni modifica registros. Esta ampliación sustituye las restricciones de contexto y orientación del incremento 014 únicamente en el chat 015.
 
 Este documento define las reglas transversales del backend y del frontend de SUPERKANES. Las funcionalidades, los contratos y los criterios de aceptación de cada cambio se describen en su `spec.md`. Cuando cambie una regla, se debe actualizar primero esta constitución y revisar las especificaciones afectadas.
 
@@ -27,6 +31,7 @@ Su propósito central es centralizar la información de mascotas y tutores y dar
 - **Migraciones:** deben ejecutarse mediante un servicio o trabajo Docker separado del proceso HTTP, usando la imagen del backend y el comando de migración compilado de TypeORM. Solo ese proceso recibe credenciales de propietario del esquema; la API utiliza un rol limitado, sin superusuario ni bypass de RLS. La ejecución de migraciones debe ser única y coordinada por despliegue.
 - **Esquema:** `synchronize` y `migrationsRun` permanecen desactivados en la API. Todo cambio de esquema debe incluir una migración versionada y una estrategia de recuperación documentada. No se modifican migraciones ya aplicadas en entornos compartidos.
 - **Lenguaje:** TypeScript para el código de aplicación del frontend y del backend; SQL para las operaciones de base de datos que lo requieran.
+- **Asistente bibliográfico (014):** por solicitud explícita del usuario se conserva y adapta el componente Python existente en `agente/` como herramienta de apoyo veterinario. No sustituye el monolito ni accede directamente a su base de datos. Consulta bibliografía pública de `veterinary-dataset` y datos efímeros aportados por el profesional; no ingiere historias privadas. Toda hipótesis requiere fuentes, incertidumbre y validación profesional. No prescribe, escribe diagnósticos ni modifica registros. No se guardan casos ni se envían a trazas externas. Esta excepción acotada de lenguaje no autoriza nuevos microservicios de dominio.
 - **Dependencias:** incorporar únicamente dependencias necesarias para una especificación aprobada. No introducir otro framework de UI, ORM, motor de datos o arquitectura de microservicios sin actualizar esta constitución.
 
 ### Estado de adopción
@@ -124,7 +129,9 @@ Ejecutar los comandos de Spec Kit desde `superkanes_backend/`, que versiona la c
 
 La versión 2.0.0 alinea el stack con la especificación de integración React existente y adapta las plantillas al workspace. No modifica sus contratos funcionales.
 
-**Version**: 2.1.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-11-17
+**Version**: 2.6.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-04
+
+Cambio 2.2.0: incorpora el asistente bibliográfico solicitado y su frontera con historias privadas. Afecta únicamente al incremento 014; 013 mantiene el extractor independiente y las especificaciones previas conservan sus contratos.
 
 ## 8. Adopción Codex Brownfield (2.1.0)
 
@@ -137,3 +144,11 @@ expreso; preservar datos y convenciones. Probar comportamiento nuevo y regresió
 Registrar hechos, hipótesis, decisiones, comandos y resultados en cada spec.
 Converge detecta brechas; nunca reemplaza ejecución de pruebas ni aprobación humana.
 Afecta al flujo de especificaciones futuras y a 007; no cambia alcance histórico 001–006.
+
+Cambio 2.6.0 (018, autorizado): herramientas bibliográficas elegidas por el modelo, de solo lectura sobre dataset y PubMed. Consulta externa restringida a especie y vocabulario clínico, sin envío de nombres ni historia completa a NCBI. No añade acceso a API Nest desde la demo.
+
+Cambio 2.6.0 (019, solicitado): langchain-core orquesta mensajes y herramientas del chat conservando telemetría local y sin trazas externas. La ampliación de lecturas de la demo queda pendiente de definir los datos autorizados; no se habilita acceso público a registros privados.
+
+Ampliación 019: el formulario de prueba reutiliza el principal y sus lecturas con sesión y permisos de organización. No habilita lecturas privadas anónimas ni escrituras de negocio; sustituye el formulario ficticio de la ruta de prueba.
+
+Incremento 020 autorizado: recuperar automáticamente vecinos locales para el panel tras cada respuesta veterinaria, independiente del tool calling. No convierte vecinos visuales en evidencia clínica ni expone datos privados.
