@@ -1,0 +1,3 @@
+# Evidencia — 2026-12-06
+
+Node 24.23.0 mediante npx -p node@24. Frontend: npm run build y npm run lint correctos; persiste aviso previo de bundle >500 kB. node test/navigation-browser.cjs con Vite 5174 y respuestas sintéticas: PASS modal nativo visible desktop/móvil 390×844, restauración de detalle y sección tras reload, Escape/cierre, aislamiento y restauración de organización. Sin errores JS. Primer intento del test usaba texto visible en lugar del aria-label del botón; se corrigió selector y pasó la suite. Sin migraciones ni cambios de API. Storage solo guarda identificadores; no recupera borradores ni subpestañas internas. No se tocó deployed.
