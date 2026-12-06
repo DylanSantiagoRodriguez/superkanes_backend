@@ -101,7 +101,7 @@ export class PetshopCatalogService {
       checkVersion(rows[0].version, version);
       const current = rows[0];
       const updated: PetshopProducto[] = await manager.query(
-        'UPDATE vet.petshop_producto SET nombre=$3,sku=$4,descripcion=$5,precio=$6,activo=$7 WHERE organizacion_id=$1 AND id=$2 RETURNING *',
+        'WITH updated AS (UPDATE vet.petshop_producto SET nombre=$3,sku=$4,descripcion=$5,precio=$6,activo=$7 WHERE organizacion_id=$1 AND id=$2 RETURNING *) SELECT * FROM updated',
         [
           org,
           id,

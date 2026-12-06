@@ -172,7 +172,7 @@ export class PetshopInventoryService {
         return { data: created[0] };
       }
       const updated: PetshopExistencia[] = await manager.query(
-        'UPDATE vet.petshop_existencia SET umbral=$4 WHERE organizacion_id=$1 AND producto_id=$2 AND sede_id=$3 RETURNING *',
+        'WITH updated AS (UPDATE vet.petshop_existencia SET umbral=$4 WHERE organizacion_id=$1 AND producto_id=$2 AND sede_id=$3 RETURNING *) SELECT * FROM updated',
         [org, product, site, body.umbral],
       );
       return { data: updated[0] };

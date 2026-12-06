@@ -43,7 +43,7 @@ module.exports = async function petshop({base, owner, org, otherOrg, ids, adminT
   const zero = await createProduct('PS-ZERO');
   assert.equal((await readStock(zero.id)).cantidad,0);
   await request('PATCH',`/inventario/${ids.sede}/${zero.id}/umbral`,{umbral:5},200,{'If-Match':'"0"'});
-  await request('PATCH',`/productos/${product.id}`,{nombre:'Nombre nuevo',precio:'3000'},200,{'If-Match':'"1"'});
+  assert.equal((await request('PATCH',`/productos/${product.id}`,{nombre:'Nombre nuevo',precio:'3000'},200,{'If-Match':'"1"'})).data.precio,'3000');
   await request('PATCH',`/productos/${product.id}`,{precio:'1'},412,{'If-Match':'"1"'});
   const movements=(await request('GET',`/movimientos?producto_id=${product.id}&sede_id=${ids.sede}`)).data;
   assert.equal(movements.length,2); assert.ok(movements.every(m=>m.nombre==='Producto PS-001'));
@@ -87,6 +87,68 @@ module.exports = async function petshop({base, owner, org, otherOrg, ids, adminT
     await manager.query("SELECT set_config('app.organizacion_id',$1,true)",[otherOrg]);
     await manager.query("INSERT INTO vet.petshop_producto(organizacion_id,nombre,sku,precio) VALUES($1,'Cruce','CRUCE',1)",[org]);
   }),e=>e.driverError?.code==='42501');
-  if(process.env.TEST_PETSHOP_BROWSER==='true') await require('../../superkanes_frontend/test/petshop-browser.cjs')({base,org,adminToken,site:ids.sede});
-  console.log(`OK Petshop: ${checks} comprobaciones HTTP (contexto, catálogo e inventario).`);
+  // Ventas: pruebas escritas antes del caso de uso.
+  const saleProduct=await createProduct('PS-SALE','1501');
+  await request('POST','/entradas',{...receipt,producto_id:saleProduct.id,cantidad:3,origen:'entrada'},201);
+  const saleBody={sede_id:ids.sede,lineas:[{producto_id:saleProduct.id,cantidad:1,precio:'1501',version_producto:1}]};
+  const saleKey=randomUUID();
+  const sold=await request('POST','/ventas',saleBody,201,{'Idempotency-Key':saleKey});
+  assert.equal(sold.data.total,'1501'); assert.equal((await readStock(saleProduct.id)).cantidad,2);
+  assert.deepEqual(await request('POST','/ventas',saleBody,201,{'Idempotency-Key':saleKey}),sold);
+  await request('POST','/ventas',{...saleBody,lineas:[{...saleBody.lineas[0],cantidad:2}]},409,{'Idempotency-Key':saleKey});
+  const oldKey=randomUUID();
+  await owner.query("INSERT INTO vet.petshop_operacion(organizacion_id,usuario_id,clave,operacion,request_hash,sede_id,respuesta,creado_en) SELECT organizacion_id,usuario_id,$2,operacion,request_hash,sede_id,respuesta,now()-interval '2 days' FROM vet.petshop_operacion WHERE clave=$1",[saleKey,oldKey]);
+  assert.deepEqual(await request('POST','/ventas',saleBody,201,{'Idempotency-Key':oldKey}),sold);
+  const concurrentKey=randomUUID();
+  const repeated=await Promise.all([request('POST','/ventas',saleBody,201,{'Idempotency-Key':concurrentKey}),request('POST','/ventas',saleBody,201,{'Idempotency-Key':concurrentKey})]);
+  assert.equal(repeated[0].data.id,repeated[1].data.id);assert.equal((await readStock(saleProduct.id)).cantidad,1);
+  const race=await Promise.all([1,2].map(async()=>{
+    const r=await fetch(`${base}/api/v1/petshop/ventas`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${adminToken}`,'X-Organization-Id':org,'Idempotency-Key':randomUUID()},body:JSON.stringify(saleBody)});return {status:r.status,body:await r.json()};
+  }));
+  assert.deepEqual(race.map(r=>r.status).sort(),[201,409]);assert.equal((await readStock(saleProduct.id)).cantidad,0);
+  await request('POST','/ventas',{...saleBody,sede_id:siteB.id},403,scoped);
+  await request('GET',`/ventas/${sold.data.id}`,undefined,404,{'X-Organization-Id':otherOrg});
+  await request('PATCH',`/ventas/${sold.data.id}`,{total:'1'},404,{'If-Match':'"1"'});
+  await request('POST','/ventas',{...saleBody,lineas:[saleBody.lineas[0],saleBody.lineas[0]]},400);
+  await request('PATCH',`/productos/${saleProduct.id}`,{nombre:'Nombre cambiado',precio:'9999',activo:false},200,{'If-Match':'"1"'});
+  assert.equal((await request('GET',`/ventas/${sold.data.id}`)).data.lineas[0].nombre,'Producto PS-SALE');
+  assert.equal((await request('GET',`/ventas/${sold.data.id}`)).data.lineas[0].precio,'1501');
+  assert.deepEqual(await request('POST','/ventas',saleBody,201,{'Idempotency-Key':saleKey}),sold);
+  await request('POST','/ventas',saleBody,409);
+  const cancelBody={motivo:'Mercancía devuelta físicamente',mercancia_reintegrada:true}, cancelKey=randomUUID();
+  await request('POST',`/ventas/${sold.data.id}/anular`,{...cancelBody,mercancia_reintegrada:false},400,{'If-Match':'"1"'});
+  await request('POST',`/ventas/${sold.data.id}/anular`,cancelBody,428);
+  const cancelled=await request('POST',`/ventas/${sold.data.id}/anular`,cancelBody,201,{'If-Match':'"1"','Idempotency-Key':cancelKey});
+  assert.equal(cancelled.data.estado,'anulada');
+  assert.deepEqual(await request('POST',`/ventas/${sold.data.id}/anular`,cancelBody,201,{'If-Match':'"1"','Idempotency-Key':cancelKey}),cancelled);
+  await request('POST',`/ventas/${sold.data.id}/anular`,cancelBody,409,{'If-Match':'"1"'});
+  const [inactiveStock]=await owner.query('SELECT cantidad FROM vet.petshop_existencia WHERE organizacion_id=$1 AND producto_id=$2 AND sede_id=$3',[org,saleProduct.id,ids.sede]);
+  assert.equal(inactiveStock.cantidad,1);
+  const simultaneousKey=randomUUID();
+  const simultaneous=await Promise.all([request('POST',`/ventas/${repeated[0].data.id}/anular`,cancelBody,201,{'If-Match':'"1"','Idempotency-Key':simultaneousKey}),request('POST',`/ventas/${repeated[0].data.id}/anular`,cancelBody,201,{'If-Match':'"1"','Idempotency-Key':simultaneousKey})]);
+  assert.deepEqual(simultaneous[0],simultaneous[1]);
+  const winner=race.find(r=>r.status===201).body.data;
+  const voidRace=await Promise.all([1,2].map(async()=>{const r=await fetch(`${base}/api/v1/petshop/ventas/${winner.id}/anular`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${adminToken}`,'X-Organization-Id':org,'If-Match':'"1"','Idempotency-Key':randomUUID()},body:JSON.stringify(cancelBody)});return r.status}));
+  assert.deepEqual(voidRace.sort(),[201,409]);
+  assert.equal((await owner.query('SELECT cantidad FROM vet.petshop_existencia WHERE organizacion_id=$1 AND producto_id=$2 AND sede_id=$3',[org,saleProduct.id,ids.sede]))[0].cantidad,3);
+  assert.equal((await owner.query("SELECT count(*)::int AS n FROM vet.petshop_movimiento WHERE organizacion_id=$1 AND producto_id=$2 AND tipo='anulacion'",[org,saleProduct.id]))[0].n,3);
+  await owner.query("DELETE FROM vet.rol_permiso WHERE organizacion_id=$1 AND rol_id=$2 AND permiso_id=(SELECT id FROM vet.permiso WHERE codigo='petshop.sale.cancel')",[org,role.id]);
+  await request('POST',`/ventas/${sold.data.id}/anular`,cancelBody,403,{...scoped,'If-Match':'"1"'});
+  const rollProducts=[await createProduct('PS-ROLL-A'),await createProduct('PS-ROLL-B')].sort((a,b)=>a.id.localeCompare(b.id));
+  for(const p of rollProducts) await request('POST','/entradas',{...receipt,producto_id:p.id,cantidad:2,origen:'entrada'},201);
+  const [beforeSales]=await owner.query('SELECT count(*)::int AS n FROM vet.petshop_venta WHERE organizacion_id=$1',[org]);
+  const rollbackKey=randomUUID();
+  await owner.query(`CREATE FUNCTION vet.petshop_test_fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.tipo='venta' AND NEW.producto_id='${rollProducts[1].id}'::uuid THEN RAISE EXCEPTION 'Fallo sintético después del saldo'; END IF; RETURN NEW; END $$; CREATE TRIGGER zz_test_fail BEFORE INSERT ON vet.petshop_movimiento FOR EACH ROW EXECUTE FUNCTION vet.petshop_test_fail();`);
+  try {await request('POST','/ventas',{sede_id:ids.sede,lineas:rollProducts.map(p=>({producto_id:p.id,cantidad:1,precio:p.precio,version_producto:p.version}))},409,{'Idempotency-Key':rollbackKey});}
+  finally {await owner.query('DROP TRIGGER zz_test_fail ON vet.petshop_movimiento; DROP FUNCTION vet.petshop_test_fail()');}
+  assert.equal((await owner.query('SELECT count(*)::int AS n FROM vet.petshop_venta WHERE organizacion_id=$1',[org]))[0].n,beforeSales.n);
+  assert.equal((await owner.query('SELECT id FROM vet.petshop_operacion WHERE clave=$1',[rollbackKey])).length,0);
+  for(const p of rollProducts)assert.equal((await readStock(p.id)).cantidad,2);
+  if(process.env.TEST_PETSHOP_BROWSER==='true') {
+    const rootUser=JSON.parse(Buffer.from(adminToken.split('.')[1],'base64url')).sub, renewedSession=randomUUID();
+    await owner.query("INSERT INTO auth.session(id,usuario_id,credential_version,expires_at) VALUES($1,$2,1,now()+interval '1 day')",[renewedSession,rootUser]);
+    const renewedToken=await new SignJWT({sid:renewedSession}).setProtectedHeader({alg:'HS256',typ:'at+jwt'}).setIssuer('integration-api').setAudience('integration').setSubject(rootUser).setJti(randomUUID()).setIssuedAt().setExpirationTime('1h').sign(Buffer.from(process.env.AUTH_JWT_SECRET,'base64'));
+    await require('../../superkanes_frontend/test/petshop-browser.cjs')({base,org,adminToken,site:ids.sede,renewedToken,petToken,petUser});
+  }
+  console.log(`OK Petshop: ${checks} comprobaciones HTTP (contexto, inventario, ventas, concurrencia y anulación).`);
 };

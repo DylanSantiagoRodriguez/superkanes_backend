@@ -1,3 +1,4 @@
+import { PetshopSalesService } from './petshop-sales.service';
 import { PetshopCatalogService } from './petshop-catalog.service';
 import { PetshopInventoryService } from './petshop-inventory.service';
 import { Module } from '@nestjs/common';
@@ -13,6 +14,7 @@ import { PetshopController } from './petshop.controller';
     PetshopAccessService,
     PetshopCatalogService,
     PetshopInventoryService,
+    PetshopSalesService,
   ],
   controllers: [PetshopController],
 })

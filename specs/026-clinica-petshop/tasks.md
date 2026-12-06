@@ -45,12 +45,12 @@
 **Goal**: venta atómica sin sobreventa y anulación compensatoria única.
 **Independent Test**: múltiples líneas, última unidad, respuesta perdida, fallo parcial y anulación repetida.
 
-- [ ] T020 [US3] Escribir pruebas concurrentes/rollback/estado/snapshots/replay >24h y revocación de permisos en superkanes_backend/test/petshop.integration.cjs (FR-009–018/021/023, SC-002–004).
-- [ ] T021 [US3] Implementar confirmar venta, bloqueo ordenado, validación precio/version/cantidad, total exacto, snapshot y ledger en superkanes_backend/src/modules/petshop/petshop-sales.service.ts (FR-010–016).
-- [ ] T022 [US3] Implementar listado/detalle/anulación total con motivo y mercancia_reintegrada:true, If-Match y compensación única en superkanes_backend/src/modules/petshop/petshop-sales.service.ts y petshop.controller.ts (FR-016–018/023).
-- [ ] T023 [US3] Implementar carrito con búsqueda/cantidad/disponibilidad/total exacto y snapshot de intento incierto en superkanes_frontend/src/features/petshop/Sales.tsx y form-state.ts, conservando draft al renovar sesión (FR-003/010–015/022).
-- [ ] T024 [US3] Implementar historial/detalle/anulación y errores recuperables en superkanes_frontend/src/features/petshop/Sales.tsx, con aviso físico explícito y permisos independientes (FR-016–018/022/023).
-- [ ] T025 [US3] Ejecutar escenarios T020 de venta/anulación reales y registrar comandos/resultados en superkanes_backend/specs/026-clinica-petshop/evidence.md antes del commit de ventas (SC-001–004).
+- [x] T020 [US3] Escribir pruebas concurrentes/rollback/estado/snapshots/replay >24h y revocación de permisos en superkanes_backend/test/petshop.integration.cjs (FR-009–018/021/023, SC-002–004).
+- [x] T021 [US3] Implementar confirmar venta, bloqueo ordenado, validación precio/version/cantidad, total exacto, snapshot y ledger en superkanes_backend/src/modules/petshop/petshop-sales.service.ts (FR-010–016).
+- [x] T022 [US3] Implementar listado/detalle/anulación total con motivo y mercancia_reintegrada:true, If-Match y compensación única en superkanes_backend/src/modules/petshop/petshop-sales.service.ts y petshop.controller.ts (FR-016–018/023).
+- [x] T023 [US3] Implementar carrito con búsqueda/cantidad/disponibilidad/total exacto y snapshot de intento incierto en superkanes_frontend/src/features/petshop/Sales.tsx y form-state.ts, conservando draft al renovar sesión (FR-003/010–015/022).
+- [x] T024 [US3] Implementar historial/detalle/anulación y errores recuperables en superkanes_frontend/src/features/petshop/Sales.tsx, con aviso físico explícito y permisos independientes (FR-016–018/022/023).
+- [x] T025 [US3] Ejecutar escenarios T020 de venta/anulación reales y registrar comandos/resultados en superkanes_backend/specs/026-clinica-petshop/evidence.md antes del commit de ventas (SC-001–004).
 
 ## Phase 6: User Story 4 - Panel y métricas (Priority: P2)
 
