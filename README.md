@@ -2,6 +2,34 @@
 
 NestJS 11, TypeScript, Node.js 24 y PostgreSQL. Ver [guía de arranque y SDD](docs/sdd/README.md).
 
+## Firma del tutor por QR (021)
+
+El módulo `signatures` solicita una firma manuscrita para una revisión clínica **cerrada** o un consentimiento **pendiente**. El operador elige un tutor vigente autorizado y presenta un QR de diez minutos. El teléfono permite revisar ese documento, dibujar y subir la firma. Se conservan PNG, Word con imagen, identidad del tutor, contenido/version y hashes en almacenamiento privado. El consentimiento pasa a aceptado; la revisión cerrada no se modifica. Se mantiene el flujo de evidencia escaneada/rechazo.
+
+La migración aditiva `Signatures1796500000000` crea las solicitudes con RLS, referencias por organización y evidencia inmutable. No tiene reversión destructiva. Respaldar PostgreSQL y MinIO juntos; corregir con otra migración o restauración coherente. Esta entrega solo ejecutó migraciones en bases temporales locales; no actualiza instalaciones ni despliega servicios.
+
+Contratos:
+
+- `GET/POST /api/v1/signatures/targets/{historia|consentimiento}/:id`: listar solicitudes/tutores y crear QR. POST recibe `{tutor_id}` con JWT, organización, `Idempotency-Key` y `If-Match` del documento.
+- `POST /api/v1/signatures/sessions/:id/cancel`: cancelar con JWT, organización e `If-Match` de la solicitud. `GET .../:id/{image|word}` descarga evidencia con permisos del archivo y documento/sede.
+- `GET /api/v1/signatures/public/view`, `GET .../document`, `POST .../submit`: capacidad temporal en `X-Signature-Token`. El envío usa multipart `file` PNG e `Idempotency-Key`; máximo 1 MiB/2 megapíxeles y 20 envíos/minuto/IP. Revalida sesión del operador, permisos/sede, profesional, tutor, estado y versión. Tras firmar solo confirma el resultado; no vuelve a exponer el documento al portador.
+
+El token va en el fragmento de `/firmar#…`, nunca en rutas API ni parámetros de consulta; la base solo guarda su hash. El QR se genera localmente. Word de historia incluye campos narrativos y documento del editor con formato básico. Word de consentimiento representa plantilla, procedimiento y alcance e identifica el original con su hash; **no convierte el PDF adjunto**. El operador comprueba la identidad presencialmente; esta captura no emite certificados digitales.
+
+Permisos reutilizados: lectura de documento, padres, mascota, sede, tutor y vínculo; actualización del documento para solicitar; `archivo.create/read`; además `firma_consentimiento.create` con alcance del consentimiento. En atención clínica solicita su profesional responsable. No se exponen URLs públicas de MinIO. Un fallo tras escribir en S3 puede dejar objetos sin metadatos, como en los adjuntos existentes; no eliminarlos automáticamente ante un commit incierto.
+
+Verificar desde backend con Node 24 y servicios exclusivamente locales:
+
+```sh
+npm run build
+npm run lint
+npm test -- --runInBand
+npm run test:e2e -- --runInBand
+DB_HOST=127.0.0.1 POSTGRES_PORT=5432 S3_ENABLED=true S3_ENDPOINT=http://127.0.0.1:9000 TEST_STORAGE=true TEST_SIGNATURE_BROWSER=true npm run test:crud
+```
+
+El navegador requiere Vite en `http://127.0.0.1:5174` y Chromium instalado en frontend. Solo usa datos sintéticos y elimina la base temporal. `test/signatures.html` es un fixture de desarrollo, fuera del build. Ver [evidencia y límites](specs/021-firmas-qr/evidence.md) y [revisión de bugs/UX](specs/021-firmas-qr/review.md).
+
 ## Estructura
 
 ```text

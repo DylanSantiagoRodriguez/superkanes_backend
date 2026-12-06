@@ -1,3 +1,4 @@
+import { SignaturesModule } from './signatures/signatures.module';
 import { ClinicalModule } from './clinical/clinical.module';
 import { StorageModule } from './storage/storage.module';
 import { Module } from '@nestjs/common';
@@ -25,6 +26,7 @@ import { DomainModule } from './modules/domain.module';
     DomainModule,
     ClinicalModule,
     StorageModule,
+    SignaturesModule,
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 120 }]),
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -1,5 +1,7 @@
 <!--
-Sync Impact Report: 2.1.0 -> 2.2.0 (2026-12-03, America/Bogota).
+Sync Impact Report 2.6.0 -> 2.7.0 (2026-12-06): incremento 021 autoriza capacidad temporal de firma del tutor, revalidación de permisos y evidencia privada sin modificar revisiones cerradas. Afecta 021; incrementos anteriores se conservan.
+
+Informe histórico: 2.1.0 -> 2.2.0 (2026-12-03, America/Bogota).
 Añade excepción acotada para el asistente Python existente en agente, solicitado por el usuario.
 014 documenta corpus público, consultas efímeras, evidencia e incertidumbre; no cambia contratos de dominio.
 Especificaciones anteriores conservan su alcance histórico. Plantillas conservadas.
@@ -7,7 +9,7 @@ Especificaciones anteriores conservan su alcance histórico. Plantillas conserva
 
 # Constitución del Proyecto: SUPERKANES
 
-Versión: 2.6.0 · Fecha: 4 de diciembre de 2026
+Versión: 2.7.0 · Fecha: 6 de diciembre de 2026
 
 Excepción de demostración (017, autorizada el 4 de diciembre de 2026): una página pública separada puede consultar el agente sin sesión, exclusivamente con un formulario/documento ficticio y efímero del visitante. No consulta ni escribe la API de negocio, no usa historias privadas y no altera autorización de rutas existentes. Se habilita explícitamente por configuración y tiene límites de solicitudes. El usuario autoriza su publicación en Azure de prueba.
 
@@ -129,7 +131,7 @@ Ejecutar los comandos de Spec Kit desde `superkanes_backend/`, que versiona la c
 
 La versión 2.0.0 alinea el stack con la especificación de integración React existente y adapta las plantillas al workspace. No modifica sus contratos funcionales.
 
-**Version**: 2.6.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-04
+**Version**: 2.7.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-06
 
 Cambio 2.2.0: incorpora el asistente bibliográfico solicitado y su frontera con historias privadas. Afecta únicamente al incremento 014; 013 mantiene el extractor independiente y las especificaciones previas conservan sus contratos.
 
@@ -152,3 +154,5 @@ Cambio 2.6.0 (019, solicitado): langchain-core orquesta mensajes y herramientas 
 Ampliación 019: el formulario de prueba reutiliza el principal y sus lecturas con sesión y permisos de organización. No habilita lecturas privadas anónimas ni escrituras de negocio; sustituye el formulario ficticio de la ruta de prueba.
 
 Incremento 020 autorizado: recuperar automáticamente vecinos locales para el panel tras cada respuesta veterinaria, independiente del tool calling. No convierte vecinos visuales en evidencia clínica ni expone datos privados.
+
+Cambio 2.7.0 (021, solicitado): el tutor puede acceder sin sesión de usuario mediante una capacidad temporal de firma emitida por personal autorizado. Solo consulta el documento seleccionado y envía su firma; no lista ni cambia otros datos. La sesión del operador, sus permisos/sede, tutor y versión se revalidan al usarla. La evidencia se conserva privada y las revisiones cerradas no se modifican. No afecta a las excepciones del agente.
