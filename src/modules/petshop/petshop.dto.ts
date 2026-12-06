@@ -63,7 +63,7 @@ export class ReceiptDto {
 export class AdjustmentDto {
   @IsUUID() producto_id!: string;
   @IsUUID() sede_id!: string;
-  @IsInt() @Min(-1000000000) @Max(1000000000) cantidad!: number;
+  @IsInt() @NotEquals(0) @Min(-1000000000) @Max(1000000000) cantidad!: number;
   @trim() @IsString() @MinLength(3) @MaxLength(500) motivo!: string;
 }
 export class ThresholdDto {

@@ -23,22 +23,22 @@
 
 - [x] T008 [US1] Preparar escenarios de permisos/contexto en superkanes_backend/test/petshop.integration.cjs, invocados desde test/crud.integration.cjs antes de desactivar membresía; fixtures propios (FR-002/018, SC-003/006).
 - [x] T009 [US1] Exponer GET context con acciones/sedes autorizadas en superkanes_backend/src/modules/petshop/petshop.controller.ts y petshop-access.service.ts (FR-002/018).
-- [ ] T010 [US1] Crear cliente/tipos Petshop en superkanes_frontend/src/features/petshop/api.ts y types.ts sobre shared/api/http.ts, con códigos recuperables, abort y expiración existente (FR-003/022).
-- [ ] T011 [US1] Integrar selector de área, primera sección autorizada, administración común incluida sede y reset por organización en superkanes_frontend/src/features/workspace/Workspace.tsx y model.ts, shared/layout/AppShell.tsx, preservando render clínico y guard (FR-001–003/018, SC-006).
+- [x] T010 [US1] Crear cliente/tipos Petshop en superkanes_frontend/src/features/petshop/api.ts y types.ts sobre shared/api/http.ts, con códigos recuperables, abort y expiración existente (FR-003/022).
+- [x] T011 [US1] Integrar selector de área, primera sección autorizada, administración común incluida sede y reset por organización en superkanes_frontend/src/features/workspace/Workspace.tsx y model.ts, shared/layout/AppShell.tsx, preservando render clínico y guard (FR-001–003/018, SC-006).
 
 ## Phase 4: User Story 2 - Catálogo, recepción e inventario (Priority: P1)
 
 **Goal**: existencias auditables por sede y catálogo compartido.
 **Independent Test**: entrada/inicial, ajustes, consultas, conflicto y snapshots.
 
-- [ ] T012 [US2] Escribir escenarios entradas/ajustes, idempotencia, scopes, FKs y RLS contra PostgreSQL en superkanes_backend/test/petshop.integration.cjs (FR-004–009/015/018/021/023, SC-001/003/004).
-- [ ] T013 [US2] Implementar catálogo y patch versionado en superkanes_backend/src/modules/petshop/petshop-catalog.service.ts y endpoints en petshop.controller.ts: validaciones T004, no DELETE, filtro activo/search/page (FR-004/009/023).
-- [ ] T014 [US2] Implementar entradas/inicial/ajustes, snapshots y autoría, saldo por ledger, bloqueo ordenado y umbral versionado en superkanes_backend/src/modules/petshop/petshop-inventory.service.ts y petshop.controller.ts (FR-005–009/015/021/023).
-- [ ] T015 [US2] Implementar consultas paginadas de inventario/entradas/movimientos con filtros, cero sin fila, umbral bajo y scopes en superkanes_backend/src/modules/petshop/petshop-inventory.service.ts (FR-005/008/018).
-- [ ] T016 [US2] Implementar Productos y formularios versionados en superkanes_frontend/src/features/petshop/Products.tsx y Petshop.module.css (FR-004/009/022/023).
-- [ ] T017 [US2] Implementar Inventario, movimientos, umbrales y ajustes con permiso/motivo en superkanes_frontend/src/features/petshop/Inventory.tsx (FR-005/007/008/022/023).
-- [ ] T018 [US2] Implementar Entradas/inicial y reintento seguro con datos preservados en superkanes_frontend/src/features/petshop/Receipts.tsx y form-state.ts (FR-006/009/015/022).
-- [ ] T019 [US2] Verificar unidad y HTTP/BD de catálogo/recepción y registrar resultados en superkanes_backend/specs/026-clinica-petshop/evidence.md antes de commit coherente (SC-001/003/004).
+- [x] T012 [US2] Escribir escenarios entradas/ajustes, idempotencia, scopes, FKs y RLS contra PostgreSQL en superkanes_backend/test/petshop.integration.cjs (FR-004–009/015/018/021/023, SC-001/003/004).
+- [x] T013 [US2] Implementar catálogo y patch versionado en superkanes_backend/src/modules/petshop/petshop-catalog.service.ts y endpoints en petshop.controller.ts: validaciones T004, no DELETE, filtro activo/search/page (FR-004/009/023).
+- [x] T014 [US2] Implementar entradas/inicial/ajustes, snapshots y autoría, saldo por ledger, bloqueo ordenado y umbral versionado en superkanes_backend/src/modules/petshop/petshop-inventory.service.ts y petshop.controller.ts (FR-005–009/015/021/023).
+- [x] T015 [US2] Implementar consultas paginadas de inventario/entradas/movimientos con filtros, cero sin fila, umbral bajo y scopes en superkanes_backend/src/modules/petshop/petshop-inventory.service.ts (FR-005/008/018).
+- [x] T016 [US2] Implementar Productos y formularios versionados en superkanes_frontend/src/features/petshop/Products.tsx y Petshop.module.css (FR-004/009/022/023).
+- [x] T017 [US2] Implementar Inventario, movimientos, umbrales y ajustes con permiso/motivo en superkanes_frontend/src/features/petshop/Inventory.tsx (FR-005/007/008/022/023).
+- [x] T018 [US2] Implementar Entradas/inicial y reintento seguro con datos preservados en superkanes_frontend/src/features/petshop/Receipts.tsx y form-state.ts (FR-006/009/015/022).
+- [x] T019 [US2] Verificar unidad y HTTP/BD de catálogo/recepción y registrar resultados en superkanes_backend/specs/026-clinica-petshop/evidence.md antes de commit coherente (SC-001/003/004).
 
 ## Phase 5: User Story 3 - Mostrador y anulación (Priority: P1)
 
