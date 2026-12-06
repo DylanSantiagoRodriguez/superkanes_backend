@@ -70,3 +70,30 @@ Gate implement: requirements.md 16/16; integrity-ux.md 0/16 (revisor). Usuario a
 - Primer pase del nuevo navegador cumplió aserciones pero falló al cerrar página con petición del panel aún activa. Corregido teardown esperando métricas/rutas; se identificó y eliminó exclusivamente su BD efímera por UUID organizacional sintético. Segundo pase terminó correctamente y limpió su BD. No se oculta como aprobación el intento interrumpido.
 - Inspección visual de captura real del panel escritorio y móvil de inventario; sin desbordamiento del body. Capturas en test-results ignorado. Checklist humano sigue pendiente.
 - `npm test -- --runInBand`: 9 suites/35 tests aprobados. `npm run test:e2e -- --runInBand`: 1 suite/4 tests aprobados. Auth y regresión amplia storage/navegador siguen pendientes en este punto.
+
+### Verificación integral y remediación T035
+
+Todos los comandos Node/npm usaron PATH de Node 24.23.0 documentado arriba.
+
+| Comando / escenario | Resultado final |
+|---|---|
+| Backend `npm run build`, `npm run lint` | Aprobados |
+| Frontend `npm run build`, `npm run lint` | Aprobados; aviso previo de bundle >500 kB, paquete principal ~865 kB |
+| `npm test -- --runInBand` | 9 suites, 35 tests aprobados |
+| `npm run test:e2e -- --runInBand` | 1 suite, 4 tests aprobados |
+| `DB_HOST=127.0.0.1 POSTGRES_PORT=5432 npm run test:auth` | 56 comprobaciones; BD efímera eliminada |
+| `test/typeorm.integration.cjs` dentro de BD recién creada/migrada temporal | Readiness, COMMIT/ROLLBACK sin fuga, RLS lectura/escritura aprobados; rechazo RLS esperado; rollback y eliminación final |
+| CRUD con todos los flags de quickstart | 579 comprobaciones HTTP generales y 86 HTTP Petshop aprobadas, más aserciones SQL/concurrencia y navegadores; BD eliminada |
+| Frontend `TEST_FRONTEND_URL=http://127.0.0.1:5174 node test/navigation-browser.cjs` | Aprobado: áreas, modal, refresh, Escape, organización y móvil |
+| Mismo prefijo + `node test/theme-browser.cjs` | Aprobado: temas, estado conservado, móvil y 22 pares de contraste >=4.5 |
+| Mismo prefijo + `node test/draft-signature-browser.cjs` | Aprobado: captura sin escribir, asociación recuperable, edición e invalidación |
+
+La ejecución integral final fue `DB_HOST=127.0.0.1 POSTGRES_PORT=5432 S3_ENABLED=true S3_ENDPOINT=http://127.0.0.1:9000 TEST_STORAGE=true TEST_PETSHOP_BROWSER=true TEST_BROWSER=true TEST_RELATION_BROWSER=true TEST_SIGNATURE_BROWSER=true TEST_CAPTURE_BROWSER=true TEST_FRONTEND_URL=http://127.0.0.1:5174 node test/crud.integration.cjs`, inmediatamente después del build ejecutado por test:auth/test:crud. Es el mismo harness compilado de `npm run test:crud`; no se omite ningún flag por un fallo. Verifica MinIO real privado, fotos, documento extenso y archivo/descarga, consulta SOAP, cierre/corrección, agenda/calendario, perfiles/pesos, búsqueda/altas relacionadas, QR/PNG/Word, captura previa, sedes/roles/usuarios y reservas de baño/peluquería, además de Petshop completo.
+
+La primera ejecución amplia falló porque la prueba de mascota escogía la primera organización alfabética (Clínica creada por API), no Prueba A. Las pruebas clínicas ahora seleccionan explícitamente su fixture; son cambios solo en tests. El retorno desde otra sección restaura el paciente anterior de forma asíncrona: la prueba de archivo debe esperar y pulsar Volver a pacientes antes de buscar una fila. Un intento de comprobar count() antes de restaurarse aún fallaba; reemplazado por espera/click del control. Los intentos fallidos constan como tales; la última ejecución completa pasó. No se cambió comportamiento clínico para acomodar pruebas.
+
+Se formatearon únicamente los archivos nuevos del feature y su test con Prettier ya instalado, para facilitar revisión; sin dependencias nuevas. Build/lint y navegador integral corrieron sobre ese formato. No se modificaron migraciones históricas ni archivos clínicos de producción en esta fase.
+
+Para la suite TypeORM se ejecutó un envoltorio Node local: crear `superkanes_context_test_<UUID>` con el DataSource de migraciones existente, migrar solo esa base, invocar `spawnSync(process.execPath,['test/typeorm.integration.cjs'], {env:{...process.env, POSTGRES_DB:nombreTemporal, DB_HOST:'127.0.0.1'}})`, comprobar status=0 y destruir conexiones/eliminar esa base en finally. No se ejecutó `test:integration` sobre la base de trabajo configurada. No se ejecutaron seeds ni migraciones de instalaciones/productivas; fixtures y objetos de almacenamiento se limpian por sus harness.
+
+Converge, pase 1: 23 FR, 6 SC, 21 escenarios, 10 decisiones técnicas y 8 secciones constitucionales revisados. F1 partial/HIGH por verificación clínica amplia incompleta; cero missing/contradicts/unrequested adicionales. Se añadió T035 al final, sin reescribir spec/plan ni tareas existentes. Implement retomó con la autorización de checklist persistente. T035 ahora verificado por ejecución completa. README de ambos y PRs describen uso, permisos, recuperación y bases.

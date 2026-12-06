@@ -337,3 +337,30 @@ Aplicar la migración `DraftSignatures1796501000000` con el servicio separado de
 `POST /signatures/captures/options` consulta tutores por contexto autorizado; `POST /signatures/captures` prepara snapshot temporal con Idempotency-Key, sin filas clínicas/archivos. GET de captura/imagen y cancelación son privados del mismo operador y sesión. Móvil usa `/signatures/public/capture-view` y `capture-submit` mediante capacidad en cabecera. TTL diez minutos, cinco capturas por operador y cien globales; memoria acotada, limpieza periódica, pérdida al reiniciar. Esta fase requiere una sola instancia del servicio; no es almacenamiento duradero ni soporta reparto entre réplicas.
 
 `POST /signatures/captures/:id/attach` con revision_id e If-Match verifica snapshot normalizado, paciente/sede, tutor y permisos; liga a un único destino y reutiliza PNG/Word privado. Guardado y asociación son operaciones separadas: UI distingue registro guardado/firma pendiente y reintenta solo la asociación. No hay migración. `TEST_STORAGE=true TEST_CAPTURE_BROWSER=true npm run test:crud` verifica ausencia de filas/archivos antes de guardar, controles de acceso, caducidad, concurrencia, Word y captura móvil real en base efímera local. Frontend `node test/draft-signature-browser.cjs` verifica no escribir al cargar/capturar y reintentar asociación sin duplicados.
+
+## Petshop interno (026)
+
+La aplicación comparte sesión, organización y administración entre **Clínica** (incluida peluquería) y **Petshop**. Petshop ofrece catálogo por organización, existencias por sede, entradas/iniciales, ajustes auditables, ventas de mostrador, anulación total y métricas. No requiere mascota ni tutor y no incluye ecommerce, pagos, facturación, devoluciones parciales, transferencias ni consumos clínicos automáticos.
+
+Los importes se reciben/devuelven como cadenas de pesos COP enteros. Las cantidades son unidades enteras. El precio final no calcula ni desglosa impuestos; solo el ticket promedio redondea al peso, mitades hacia arriba. El panel agrega todos los registros autorizados con días completos `America/Bogota`; excluye ventas anuladas de su período original. Las existencias bajas son actuales y el importe vendido no representa utilidad.
+
+El contrato es `/api/v1/petshop` con JWT y `X-Organization-Id`. Las altas/acciones POST requieren `Idempotency-Key`; producto, umbral y anulación usan `If-Match`. La idempotencia comercial se conserva sin caducidad y vuelve a comprobar permisos antes de recuperar un resultado. Venta, líneas y movimientos comparten una transacción y bloqueos de saldo; nunca se expone stock como CRUD editable. Anular exige motivo y confirmación de que toda la mercancía permanece o regresó físicamente al inventario.
+
+Los ocho permisos nuevos no se asignan automáticamente. Configurar roles/permisos/asignaciones mediante la administración común:
+
+| Permiso | Alcance |
+|---|---|
+| `petshop.product.manage` | Organización completa: catálogo y precios |
+| `petshop.inventory.read` | Organización o sedes: saldos, movimientos y entradas |
+| `petshop.receipt.create` | Organización o sedes: recepción/inicial e historial de entradas |
+| `petshop.stock.adjust` | Organización o sedes: ajustes con motivo y umbrales |
+| `petshop.sale.create` | Organización o sedes: mostrador y disponibilidad |
+| `petshop.sale.read` | Organización o sedes: historial y detalle de ventas |
+| `petshop.sale.cancel` | Organización o sedes: consulta y anulación total |
+| `petshop.metrics.read` | Organización o sedes: panel |
+
+Cualquier permiso Petshop permite consultar el catálogo básico. Vender/ajustar permite leer saldos en las sedes concedidas, sin dar acceso al historial/costos ni a Clínica. Se conserva la excepción existente del administrador de plataforma.
+
+La migración aditiva **`Petshop1796600000000`** incorpora seis tablas con RLS, claves compuestas, auditoría, inmutabilidad y actualización de saldo por movimientos. Aplicar después de las migraciones del baseline revisado y antes de la API; integrar frontend después del backend compatible. No modificar migraciones anteriores. `down` rechaza borrar el historial: recuperar con migración correctiva o respaldo coherente de PostgreSQL y, para la aplicación completa, MinIO. No eliminar movimientos, ventas ni claves idempotentes. `synchronize`/`migrationsRun` permanecen desactivados en HTTP.
+
+Ver [contratos](specs/026-clinica-petshop/contracts/api.md), [pruebas locales](specs/026-clinica-petshop/quickstart.md), [evidencia](specs/026-clinica-petshop/evidence.md) y [base de revisión backend](specs/026-clinica-petshop/pr-backend.md). `TEST_PETSHOP_BROWSER=true` en `test:crud` añade Chromium→API→PostgreSQL con fixtures sintéticos, respuestas perdidas, renovación, organización y métricas. Solo se han aplicado migraciones a bases temporales locales; esta entrega no migra instalaciones ni publica servicios.

@@ -65,8 +65,8 @@
 ## Phase 7: Verificación y entrega
 
 - [x] T030 Crear y ejecutar superkanes_frontend/test/petshop-browser.cjs desde harness backend: UI→PostgreSQL completo, pérdida real de respuesta, stock insuficiente, móvil, guard, renovación y organización con respuesta tardía (SC-001/002/006).
-- [ ] T031 Ejecutar build/lint ambos, unit/e2e/auth backend y CRUD con fixtures locales, regresiones clínica/peluquería/firmas; registrar fallos/soluciones/omisiones en superkanes_backend/specs/026-clinica-petshop/evidence.md (SC-001–006).
-- [ ] T032 Documentar uso/permisos/migración/recuperación en superkanes_backend/README.md y superkanes_frontend/README.md, y descripciones PR con bases y dependencias en superkanes_backend/specs/026-clinica-petshop/pr-backend.md y pr-frontend.md (FR-021).
+- [x] T031 Ejecutar build/lint ambos, unit/e2e/auth backend y CRUD con fixtures locales, regresiones clínica/peluquería/firmas; registrar fallos/soluciones/omisiones en superkanes_backend/specs/026-clinica-petshop/evidence.md (SC-001–006).
+- [x] T032 Documentar uso/permisos/migración/recuperación en superkanes_backend/README.md y superkanes_frontend/README.md, y descripciones PR con bases y dependencias en superkanes_backend/specs/026-clinica-petshop/pr-backend.md y pr-frontend.md (FR-021).
 - [ ] T033 Ejecutar converge sobre spec/plan/tasks, resolver brechas mediante nuevas tareas sin marcar pendientes terminadas y registrar resultado en superkanes_backend/specs/026-clinica-petshop/evidence.md (FR-001–023, SC-001–006).
 - [ ] T034 Revisar staged explícito y commits periódicos, estados finales independientes y rangos de revisión en superkanes_backend/specs/026-clinica-petshop/evidence.md sin merge/publicación (FR-021).
 
@@ -77,3 +77,7 @@ T001–007 preceden historias. US1 prepara navegación/contexto; US2 precede US3
 ## Implementation Strategy
 
 Entregas revisables: documentación; fundamentos/contexto/navegación; catálogo y recepción; venta/anulación; métricas; verificación/convergencia. Cada unidad coherente y verificada se comitea en su repositorio con archivos explícitos; documentación/evidencia canónica en backend. Primer incremento funcional US1+US2, pero el encargo exige todas las historias. No sustituir tests por casillas. Checklist personalizado pertenece al revisor.
+
+## Phase 8: Convergence
+
+- [x] T035 Completar regresión clínica/almacenamiento/navegador reparando selección explícita de organización de fixtures y retorno al listado de pacientes en superkanes_frontend/test/*-browser.cjs; resolver cualquier fallo restante y registrar la suite completa sin omisiones en superkanes_backend/specs/026-clinica-petshop/evidence.md per SC-006, T031, Constitution 4/8 (partial, HIGH).
