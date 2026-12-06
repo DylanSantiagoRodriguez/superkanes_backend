@@ -1,0 +1,8 @@
+# 023 — Firma durante redacción y editor accesible
+
+Solicitud: permitir firma durante creación sin cerrar historia y corregir edición bloqueada.
+Hechos: firma exige revisión cerrada; editor se porta al body desde un dialog modal y queda inerte; editar atención solo edita metadatos, no el documento de su revisión.
+Decisiones: historias en borrador o cerradas pueden firmarse. Guardar borrador antes de generar QR desde el editor, sin cerrar atención/revisión. Cada firma conserva snapshot y versión: cambios posteriores exigen nueva firma y conservan evidencia anterior descargable; no sobrescribir firmas ni aplicar imagen antigua al nuevo contenido. Cierre también incrementa versión y exige nueva firma. Consentimientos conservan semántica actual.
+Editor clínico debe abrir en capa modal superior, editable con ratón/teclado; distinguir edición de datos de atención y edición de historia. Historias cerradas siguen inmutables; no habilitar edición directa ni cierre genérico de atención sin historia cerrada. Mensajes específicos orientan sin borrar borrador.
+API: añadir version_documento y vigente al listado; estado borrador permitido; índice único de firma de historia por revisión+versión, consentimiento único. Mantener RLS, autor/sede, token temporal, revalidación de versión, If-Match e idempotencia. Migración aditiva sin borrar datos; recuperación correctiva (no eliminar evidencia).
+Aceptación: crear/guardar borrador y pedir firma dentro del editor; recibir Word sin cierre; editar después invalida vigencia pero permite firmar nueva versión; QR pendiente viejo devuelve 412; modal editor enfocable desde detalle. Tests PostgreSQL/MinIO sintéticos locales, build/lint ambos y navegador. No deployed.

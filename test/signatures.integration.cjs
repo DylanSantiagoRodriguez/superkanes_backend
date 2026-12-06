@@ -22,7 +22,22 @@ module.exports = async function signatures({base, request, owner, org, otherOrg,
   const view = (s,status=200) => call('/public/view','GET',undefined,status,{Authorization:'','X-Signature-Token':s.token});
   const attention=(await request('POST','/atencion_clinica/con-historia',{mascota_id:ids.mascota,sede_id:ids.sede,fecha_atencion:new Date().toISOString(),profesional_id:ids.profesional,motivo_consulta:'Historia sintética para firmas'},201)).data;
   let revision=(await owner.query('SELECT * FROM vet.revision_clinica WHERE atencion_id=$1',[attention.id]))[0];
+  const draftSession=await create('historia',revision);
+  await view(draftSession);
+  await submit(draftSession);
+  assert.equal((await call(`/targets/historia/${revision.id}`)).data.find(s=>s.id===draftSession.id).vigente,true);
   await create('historia',revision,ids.tutor,randomUUID(),409);
+  revision=(await request('PATCH',`/revision_clinica/${revision.id}`,{motivo_consulta:'Borrador modificado después de firma'},200,{'If-Match':`"${revision.version}"`})).data;
+  assert.equal((await call(`/targets/historia/${revision.id}`)).data.find(s=>s.id===draftSession.id).vigente,false);
+  const draftChanged=await create('historia',revision);
+  revision=(await request('PATCH',`/revision_clinica/${revision.id}`,{motivo_consulta:'Historia sintética para firmas'},200,{'If-Match':`"${revision.version}"`})).data;
+  await view(draftChanged,412);
+  await submit(draftChanged,randomUUID(),image,412);
+  const secondDraft=await create('historia',revision); await submit(secondDraft);
+  assert.equal((await call(`/targets/historia/${revision.id}`)).data.filter(s=>s.estado==='firmada' && s.vigente).length,1);
+  const oldWord=await fetch(root+`/sessions/${draftSession.id}/word`,{headers}); assert.equal(oldWord.status,200);
+  assert.match(strFromU8(unzipSync(Buffer.from(await oldWord.arrayBuffer()))['word/document.xml']),/Historia sintética para firmas/);
+
   const pdf=await PDFDocument.create();pdf.addPage().drawText('Consentimiento sintetico. Autorizacion limitada al procedimiento descrito.');
   const fileForm=new FormData();fileForm.append('file',new Blob([await pdf.save()],{type:'application/pdf'}),'consentimiento.pdf');
   const upload=await fetch(`${base}/api/v1/storage/clinical/revisiones/${revision.id}/adjuntos`,{method:'POST',headers:{...headers,'Idempotency-Key':randomUUID(),'If-Match':`"${revision.version}"`},body:fileForm});
@@ -61,7 +76,7 @@ module.exports = async function signatures({base, request, owner, org, otherOrg,
   await submit(session,randomUUID(),image,409);
   assert.equal((await view(session)).lines,undefined);
   const reread=(await request('GET',`/revision_clinica/${closed.id}`)).data;assert.deepEqual(reread,closed);
-  const list=await call(`/targets/historia/${closed.id}`);assert.equal(list.data.filter(s=>s.estado==='firmada').length,1);
+  const list=await call(`/targets/historia/${closed.id}`);assert.equal(list.data.filter(s=>s.estado==='firmada' && s.vigente).length,1);
   const wordResponse=await fetch(root+`/sessions/${session.id}/word`,{headers});assert.equal(wordResponse.status,200);
   const word=Buffer.from(await wordResponse.arrayBuffer()), zip=unzipSync(word), xml=strFromU8(zip['word/document.xml']);
   assert.match(xml,/<w:drawing>/);assert.match(xml,/Evaluación DEMO/);assert.ok(Object.keys(zip).some(k=>k.startsWith('word/media/')&&k.endsWith('.png')));

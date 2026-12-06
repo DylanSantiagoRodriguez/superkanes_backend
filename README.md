@@ -327,3 +327,7 @@ explícitamente antes de revertir esquema y código.
 Prueba integral local (base temporal):
 `TEST_RELATION_BROWSER=true TEST_FRONTEND_URL=http://localhost:5174 npm run test:crud`.
 Incluye los navegadores de relaciones e ingreso; requiere frontend dev en ese puerto.
+
+### Firma de borradores (023)
+
+Aplicar la migración `DraftSignatures1796501000000` con el servicio separado de migraciones antes de actualizar la API. Admite revisión en borrador o cerrada. La unicidad de firmas de historia es por revisión y versión; consentimiento conserva unicidad por documento. El listado incluye `version_documento` y `vigente`; un cambio posterior (incluido cierre) exige nueva firma, conservando evidencia/Word anterior. No elimina datos; recuperación mediante migración correctiva, sin rollback destructivo. `TEST_STORAGE=true npm run test:crud` verifica borrador firmado, cambio de versión, QR obsoleto, nueva firma y evidencia previa en PostgreSQL/MinIO locales.

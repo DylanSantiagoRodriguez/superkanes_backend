@@ -193,10 +193,15 @@ export class SignaturesService {
     );
   }
   private assertState(kind: Kind, row: Row) {
-    if (row.estado !== (kind === 'historia' ? 'cerrada' : 'pendiente'))
+    if (
+      !(kind === 'historia' ? ['borrador', 'cerrada'] : ['pendiente']).includes(
+        String(row.estado),
+      )
+    )
       throw new ConflictException({
         code: 'SIGNATURE_DOCUMENT_STATE',
-        message: 'Firma una revisión cerrada o un consentimiento pendiente',
+        message:
+          'Firma una revisión en borrador o cerrada, o un consentimiento pendiente',
       });
   }
   private publicRow(s: Session) {
@@ -207,6 +212,7 @@ export class SignaturesService {
           ? 'vencida'
           : s.estado,
       version: s.version,
+      version_documento: s.version_documento,
       vence_en: s.vence_en,
       firmado_en: s.firmado_en,
       tutor: signerName(s.identidad_snapshot),
@@ -215,7 +221,7 @@ export class SignaturesService {
   list(identity: Identity, org: string, rawKind: string, id: string) {
     const kind = this.kind(rawKind);
     return this.access.run(identity, org, async (m, a) => {
-      const { patient, site } = await this.target(m, a, kind, id);
+      const { row, patient, site } = await this.target(m, a, kind, id);
       const sessions: Session[] = await m.query(
         "SELECT * FROM vet.solicitud_firma WHERE organizacion_id=$1 AND coalesce(revision_id,consentimiento_id)=$2 ORDER BY (estado='firmada') DESC,creado_en DESC LIMIT 20",
         [org, id],
@@ -231,7 +237,10 @@ export class SignaturesService {
         [id],
       );
       return {
-        data: sessions.map((s) => this.publicRow(s)),
+        data: sessions.map((s) => ({
+          ...this.publicRow(s),
+          vigente: kind !== 'historia' || s.version_documento === row.version,
+        })),
         tutors: tutors.map((t) => ({ id: t.id, nombre: signerName(t) })),
       };
     });
@@ -285,8 +294,8 @@ export class SignaturesService {
         throw new HttpException('El documento cambió', 412);
       this.assertState(kind, row);
       const signed: Row[] = await m.query(
-        "SELECT id FROM vet.solicitud_firma WHERE organizacion_id=$1 AND coalesce(revision_id,consentimiento_id)=$2 AND estado='firmada'",
-        [org, id],
+        "SELECT id FROM vet.solicitud_firma WHERE organizacion_id=$1 AND coalesce(revision_id,consentimiento_id)=$2 AND estado='firmada' AND ($3::text<>'historia' OR version_documento=$4)",
+        [org, id, kind, version],
       );
       if (signed.length)
         throw new ConflictException('El documento ya tiene firma');

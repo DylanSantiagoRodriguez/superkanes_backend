@@ -1,3 +1,4 @@
+import { DraftSignatures1796501000000 } from './migrations/1796501000000-draft-signatures';
 import { Signatures1796500000000 } from './migrations/1796500000000-signatures';
 import { GroomingReservations1794900000000 } from './migrations/1794900000000-grooming-reservations';
 import { PatientWeights1794322000000 } from './migrations/1794322000000-patient-weights';
@@ -57,6 +58,7 @@ export default new DataSource({
     PatientWeights1794322000000,
     GroomingReservations1794900000000,
     Signatures1796500000000,
+    DraftSignatures1796501000000,
   ],
   logging: ['error', 'migration'],
   extra: { max: 1, connectionTimeoutMillis: 10000 },
