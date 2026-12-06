@@ -10,7 +10,7 @@ Especificaciones anteriores conservan su alcance histórico. Plantillas conserva
 
 # Constitución del Proyecto: SUPERKANES
 
-Versión: 2.8.0 · Fecha: 6 de diciembre de 2026
+Versión: 2.9.0 · Fecha: 6 de diciembre de 2026
 
 Excepción de demostración (017, autorizada el 4 de diciembre de 2026): una página pública separada puede consultar el agente sin sesión, exclusivamente con un formulario/documento ficticio y efímero del visitante. No consulta ni escribe la API de negocio, no usa historias privadas y no altera autorización de rutas existentes. Se habilita explícitamente por configuración y tiene límites de solicitudes. El usuario autoriza su publicación en Azure de prueba.
 
@@ -20,9 +20,11 @@ Este documento define las reglas transversales del backend y del frontend de SUP
 
 ## 1. Naturaleza del Proyecto
 
-SUPERKANES es una aplicación web de gestión de clínicas veterinarias y servicios de peluquería para mascotas. Está destinada al personal administrativo, de recepción, veterinario y de peluquería de organizaciones con una o varias sedes.
+SUPERKANES es una aplicación web interna con dos áreas: Clínica, que conserva la gestión veterinaria y la peluquería, y Petshop, para productos, existencias, recepción de mercancía, ventas de mostrador y métricas. Está destinada al personal autorizado de organizaciones con una o varias sedes. Petshop no es ecommerce ni un catálogo público.
 
 Su propósito central es centralizar la información de mascotas y tutores y dar continuidad a la atención, manteniendo la integridad del historial y el acceso controlado a los datos de cada organización.
+
+Petshop comparte sesión, organización activa y administración de usuarios y sedes. Sus permisos son independientes de los clínicos: acceder a Petshop no concede acceso a pacientes ni historias. Las ventas de mostrador no requieren mascota ni tutor. El incremento 026 incorpora este dominio sin reestructurar los flujos clínicos existentes.
 
 ## 2. Stack Tecnológico (Reglas de Implementación)
 
@@ -47,17 +49,20 @@ Redis y la composición completa de servicios no se consideran implementados ni 
 
 Estas reglas son obligatorias para toda implementación:
 
-- **Aislamiento por organización:** toda lectura y escritura de datos de una clínica debe ejecutarse en el contexto de una organización autorizada. Se deben verificar identidad, organización activa, membresía activa y permisos antes de operar; las excepciones de administración de plataforma deben ser explícitas. Un identificador enviado por el cliente no acredita acceso.
+- **Aislamiento por organización:** toda lectura y escritura de datos de Clínica y Petshop debe ejecutarse en el contexto de una organización autorizada. Se deben verificar identidad, organización activa, membresía activa y permisos antes de operar; las excepciones de administración de plataforma deben ser explícitas. Un identificador enviado por el cliente no acredita acceso.
 - **Permisos por acción y sede:** el backend debe comprobar el permiso para cada operación y su alcance organizacional o de sede. Ocultar controles en la UI no sustituye la autorización. Un usuario no puede conceder permisos superiores a los propios ni modificar sus propias asignaciones de rol o membresía para elevar privilegios.
 - **Integridad de relaciones:** antes de guardar se debe comprobar que los registros relacionados existen y pertenecen al contexto permitido. No se admiten referencias cruzadas entre organizaciones. Los campos de autoría, organización y auditoría controlados por el servidor no pueden imponerse desde la UI.
 - **Transacciones:** las operaciones con varias escrituras dependientes deben confirmarse o revertirse como una unidad. Dentro de una transacción con contexto de organización se utiliza exclusivamente su `EntityManager` y sus repositorios; no se emplean repositorios globales que pierdan ese contexto.
 - **Autoría clínica:** la autoría de atenciones, prescripciones y vacunaciones internas debe corresponder al profesional autenticado y habilitado. El cierre de una revisión clínica debe comprobar esa autoría y asignar responsable y fecha desde el servidor.
 - **Historial clínico:** una revisión cerrada debe conservarse sin sobrescrituras; las correcciones deben registrarse mediante una nueva revisión vinculada. Una atención solo puede cerrarse cuando exista una revisión clínica cerrada. Las secciones deben validar su contenido contra una plantilla publicada.
 - **Vacunación:** una vacunación registrada no se corrige sobrescribiendo sus datos clínicos. Se anula con motivo y la corrección se registra por separado. Si cumple un pendiente vacunal, debe resolverse esa relación mediante un procedimiento clínico coordinado antes de anularla.
-- **Estados:** citas, atenciones, revisiones, servicios de peluquería, pendientes vacunales y consentimientos solo pueden recorrer las transiciones permitidas por sus contratos. No se pueden reabrir estados terminales mediante un CRUD genérico. Las especificaciones deben detallar las transiciones y sus precondiciones antes de cambiarlas.
+- **Estados:** citas, atenciones, revisiones, servicios de peluquería, pendientes vacunales, consentimientos y ventas de Petshop solo pueden recorrer las transiciones permitidas por sus contratos. No se pueden reabrir estados terminales mediante un CRUD genérico. Las especificaciones deben detallar las transiciones y sus precondiciones antes de cambiarlas.
 - **Tutores:** los cambios de responsable de una mascota deben conservar la vigencia y el historial de sus vínculos; no se sustituyen las identidades de una relación existente para representar una transferencia.
 - **Consentimientos y archivos:** un consentimiento debe usar una plantilla publicada y activa. Los archivos vinculados deben estar disponibles tras su validación; el hash del consentimiento debe coincidir con el documento. Se debe conservar la identidad del firmante al momento de la firma y la evidencia del documento firmado.
 - **Concurrencia e idempotencia:** las altas de recursos deben respetar `Idempotency-Key` y las modificaciones el control de versión mediante `If-Match`, conforme al contrato de la API. No se deben sobrescribir cambios concurrentes de forma silenciosa ni duplicar altas por reintentos.
+- **Inventario de Petshop:** el catálogo pertenece a la organización y las existencias a cada sede. Todo cambio de stock, incluido el inicial y las correcciones, debe generar un movimiento auditable con origen, autor y motivo; no se admite sobrescribir stock mediante CRUD. Las correcciones requieren permiso específico. Los productos conservan su historial y se desactivan sin borrar trazabilidad.
+- **Ventas de Petshop:** venta, líneas históricas y salidas de stock se confirman o revierten en una transacción. Se deben impedir stock negativo, sobreventa concurrente y doble descuento por reintentos. Una venta confirmada no se edita ni elimina libremente; la anulación total exige permiso, motivo y reposición compensatoria única cuando la mercancía permanece o regresa físicamente al inventario. Nombre y precio históricos no cambian al editar el producto.
+- **Importes y métricas:** usar representación monetaria exacta y definir moneda, precisión, redondeo, impuestos y fracciones antes de implementar las operaciones afectadas. Las métricas se agregan en servidor sobre todos los registros autorizados, con fechas, zona horaria y tratamiento de anulaciones explícitos. El importe de ventas no se presenta como utilidad. Contabilidad, valoración de costos, ecommerce e integración automática con consumos clínicos quedan fuera del incremento 026.
 - **Procesos reservados:** los resultados de envío de comunicaciones y la disponibilidad de archivos solo pueden ser registrados por los procesos autorizados. La existencia de una tabla o un endpoint CRUD no equivale a disponer del proceso completo.
 - **Datos demostrativos:** los datos ficticios deben estar identificados como demostración. No se presentan como información actual ni como registros persistidos de una clínica.
 
@@ -132,7 +137,7 @@ Ejecutar los comandos de Spec Kit desde `superkanes_backend/`, que versiona la c
 
 La versión 2.0.0 alinea el stack con la especificación de integración React existente y adapta las plantillas al workspace. No modifica sus contratos funcionales.
 
-**Version**: 2.8.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-06
+**Version**: 2.9.0 | **Ratified**: 2026-10-19 | **Last Amended**: 2026-12-06
 
 Cambio 2.2.0: incorpora el asistente bibliográfico solicitado y su frontera con historias privadas. Afecta únicamente al incremento 014; 013 mantiene el extractor independiente y las especificaciones previas conservan sus contratos.
 
@@ -159,3 +164,5 @@ Incremento 020 autorizado: recuperar automáticamente vecinos locales para el pa
 Cambio 2.7.0 (021, solicitado): el tutor puede acceder sin sesión de usuario mediante una capacidad temporal de firma emitida por personal autorizado. Solo consulta el documento seleccionado y envía su firma; no lista ni cambia otros datos. La sesión del operador, sus permisos/sede, tutor y versión se revalidan al usarla. La evidencia se conserva privada y las revisiones cerradas no se modifican. No afecta a las excepciones del agente.
 
 Ampliación 025 autorizada por el usuario: la capacidad temporal puede capturar firma de un documento aún no registrado. El snapshot y PNG son efímeros (diez minutos, memoria limitada), ligados a sesión, organización, paciente, sede y tutor autorizados. No crea historia ni archivos privados antes del guardado explícito. La asociación posterior exige contenido coincidente y revalida permisos; las historias cerradas y evidencias previas conservan inmutabilidad.
+
+Cambio 2.9.0 (026, autorizado): incorpora Petshop interno y aplica aislamiento, permisos por sede, auditoría, RLS, transacciones, idempotencia y control de versión al nuevo dominio. Conserva Clínica, peluquería, firmas y archivos privados; no modifica el alcance histórico 001–025.
