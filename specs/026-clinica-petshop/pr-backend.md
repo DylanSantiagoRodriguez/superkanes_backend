@@ -32,3 +32,5 @@ Resultados y comandos reproducibles: [evidence.md](evidence.md) y [quickstart.md
 ## Límites de revisión
 
 El checklist [integrity-ux.md](checklists/integrity-ux.md) sigue pendiente para revisión humana por autorización explícita del usuario. Convergencia no lo sustituye. No hay ecommerce, pagos, facturación, margen, devoluciones parciales, transferencias ni consumo clínico automático. Ninguna instalación ni producción fue migrada en este trabajo.
+
+Verificación final: build/lint de ambos aprobados; backend 35 unitarias, 4 e2e, 56 comprobaciones de auth; TypeORM/RLS temporal; suite completa 579 HTTP generales +86 Petshop y flujos Chromium/MinIO de clínica, firmas, peluquería y Petshop. Convergencia final sin brechas de implementación; checklist humano pendiente.

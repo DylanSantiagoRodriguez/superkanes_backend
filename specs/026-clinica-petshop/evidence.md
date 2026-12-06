@@ -97,3 +97,33 @@ Se formatearon únicamente los archivos nuevos del feature y su test con Prettie
 Para la suite TypeORM se ejecutó un envoltorio Node local: crear `superkanes_context_test_<UUID>` con el DataSource de migraciones existente, migrar solo esa base, invocar `spawnSync(process.execPath,['test/typeorm.integration.cjs'], {env:{...process.env, POSTGRES_DB:nombreTemporal, DB_HOST:'127.0.0.1'}})`, comprobar status=0 y destruir conexiones/eliminar esa base en finally. No se ejecutó `test:integration` sobre la base de trabajo configurada. No se ejecutaron seeds ni migraciones de instalaciones/productivas; fixtures y objetos de almacenamiento se limpian por sus harness.
 
 Converge, pase 1: 23 FR, 6 SC, 21 escenarios, 10 decisiones técnicas y 8 secciones constitucionales revisados. F1 partial/HIGH por verificación clínica amplia incompleta; cero missing/contradicts/unrequested adicionales. Se añadió T035 al final, sin reescribir spec/plan ni tareas existentes. Implement retomó con la autorización de checklist persistente. T035 ahora verificado por ejecución completa. README de ambos y PRs describen uso, permisos, recuperación y bases.
+
+### Cierre de implementación y Git
+
+Converge, pase final de código: F1 resuelto, sin nuevas brechas buildables (0 missing, 0 partial, 0 contradicts, 0 unrequested; ninguna severidad pendiente). Se revisaron 23 FR +6 SC +21 escenarios, 10 decisiones técnicas, 8 secciones constitucionales y las 35 tareas. El pase limpio no añade sección de convergencia vacía ni modifica spec/plan. Checklist humano integrity-ux.md permanece 0/16 por decisión del usuario; no se declara revisión humana aprobada.
+
+Los screenshots que la prueba histórica de firmas regenera bajo specs/021 se copiaron a test-results/026-regression-* (ignorado) y se restauraron a su contenido original. Ningún artefacto histórico 001–025 queda modificado por las pruebas. Sin root Git; nunca se añadieron los repositorios hijos a otro repositorio.
+
+Rama de ambos: `026-clinica-petshop`. Tras los commits de verificación, `git status --short --branch` de ambos mostró árboles limpios. Staged revisado por archivos explícitos y `git diff --cached --check` antes de cada commit. El cierre documental posterior solo registra esta evidencia, no altera aplicación ni pruebas. No merge, pull, rebase, push, PR remoto, despliegue ni publicación.
+
+| Backend (orden) | Unidad |
+|---|---|
+| 46f009c | Constitución 2.9.0 |
+| c948ea2 | Especificación, contratos, diseño y tareas |
+| f27cdd2 | Persistencia, permisos y contexto |
+| d2508c4 | Catálogo, entradas y ajustes |
+| 9e29a62 | Venta/anulación atómica e idempotente |
+| 1713867 | Métricas exactas y filtros |
+| 8c9052e | Regresión completa, documentación y PRs |
+
+| Frontend (orden) | Unidad |
+|---|---|
+| d47a7e7 | Selector de áreas y administración común |
+| a8a4943 | Catálogo, inventario y entradas |
+| cfe0d15 | Mostrador y anulación recuperable |
+| 463ca3f | Panel real y recuperación con permiso revocado |
+| 839913a | Regresiones clínicas/mostrador, legibilidad y guía |
+
+Rangos de revisión: backend `8b9a2a5e2e69038de5cc0b87ff10bc253412b563..026-clinica-petshop`; frontend `8139c7cca2b3453273f62a15ed81333c2f180bfd..026-clinica-petshop`. Los SHA base siguen siendo ancestros de las ramas. No integrar backend directamente contra origin/main divergente: revisar/reconciliar baseline separadamente según pr-backend.md. Orden futuro: baseline revisado → migración Petshop1796600000000 → API → frontend → asignación explícita de permisos.
+
+Límites restantes: revisión humana del checklist; reconciliación de base backend y migración/activación en la instalación elegida (fuera del encargo local); aviso preexistente de bundle; borradores/claves pendientes en memoria, perdidos si se cierra/recarga a pesar del guard. No decisiones de negocio monetarias pendientes ni pruebas requeridas omitidas. No se ensayó despliegue/producción ni restauración de backup porque están fuera del alcance; estrategia no destructiva documentada.

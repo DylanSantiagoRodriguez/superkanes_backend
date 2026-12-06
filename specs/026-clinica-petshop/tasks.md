@@ -67,8 +67,8 @@
 - [x] T030 Crear y ejecutar superkanes_frontend/test/petshop-browser.cjs desde harness backend: UI→PostgreSQL completo, pérdida real de respuesta, stock insuficiente, móvil, guard, renovación y organización con respuesta tardía (SC-001/002/006).
 - [x] T031 Ejecutar build/lint ambos, unit/e2e/auth backend y CRUD con fixtures locales, regresiones clínica/peluquería/firmas; registrar fallos/soluciones/omisiones en superkanes_backend/specs/026-clinica-petshop/evidence.md (SC-001–006).
 - [x] T032 Documentar uso/permisos/migración/recuperación en superkanes_backend/README.md y superkanes_frontend/README.md, y descripciones PR con bases y dependencias en superkanes_backend/specs/026-clinica-petshop/pr-backend.md y pr-frontend.md (FR-021).
-- [ ] T033 Ejecutar converge sobre spec/plan/tasks, resolver brechas mediante nuevas tareas sin marcar pendientes terminadas y registrar resultado en superkanes_backend/specs/026-clinica-petshop/evidence.md (FR-001–023, SC-001–006).
-- [ ] T034 Revisar staged explícito y commits periódicos, estados finales independientes y rangos de revisión en superkanes_backend/specs/026-clinica-petshop/evidence.md sin merge/publicación (FR-021).
+- [x] T033 Ejecutar converge sobre spec/plan/tasks, resolver brechas mediante nuevas tareas sin marcar pendientes terminadas y registrar resultado en superkanes_backend/specs/026-clinica-petshop/evidence.md (FR-001–023, SC-001–006).
+- [x] T034 Revisar staged explícito y commits periódicos, estados finales independientes y rangos de revisión en superkanes_backend/specs/026-clinica-petshop/evidence.md sin merge/publicación (FR-021).
 
 ## Dependencies & Execution Order
 
