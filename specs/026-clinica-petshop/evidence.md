@@ -127,3 +127,16 @@ Rama de ambos: `026-clinica-petshop`. Tras los commits de verificación, `git st
 Rangos de revisión: backend `8b9a2a5e2e69038de5cc0b87ff10bc253412b563..026-clinica-petshop`; frontend `8139c7cca2b3453273f62a15ed81333c2f180bfd..026-clinica-petshop`. Los SHA base siguen siendo ancestros de las ramas. No integrar backend directamente contra origin/main divergente: revisar/reconciliar baseline separadamente según pr-backend.md. Orden futuro: baseline revisado → migración Petshop1796600000000 → API → frontend → asignación explícita de permisos.
 
 Límites restantes: revisión humana del checklist; reconciliación de base backend y migración/activación en la instalación elegida (fuera del encargo local); aviso preexistente de bundle; borradores/claves pendientes en memoria, perdidos si se cierra/recarga a pesar del guard. No decisiones de negocio monetarias pendientes ni pruebas requeridas omitidas. No se ensayó despliegue/producción ni restauración de backup porque están fuera del alcance; estrategia no destructiva documentada.
+
+### Integración en main local — autorización posterior, 2026-12-06
+
+El usuario pidió «acomoda todo en main» después de la entrega anterior. Esta instrucción autoriza integrar localmente el incremento y sustituye la restricción anterior de no hacer merge a main para esta acción. No autoriza publicación ni despliegue.
+
+Se comprobaron ambos estados limpios, ramas/worktrees y divergencia después de `git fetch origin`: backend main 26 adelantados/8 atrasados; frontend 0/0. `git merge-base --is-ancestor main 026-clinica-petshop` confirmó que ambos podían avanzar directamente. Se ejecutaron `git switch main` y `git merge --ff-only 026-clinica-petshop` en cada repositorio:
+
+- Backend: `8b9a2a5` → `486dccb` (8 commits del incremento).
+- Frontend: `8139c7c` → `839913a` (5 commits del incremento).
+
+`git diff --exit-code 026-clinica-petshop HEAD` aprobó en ambos: contenido idéntico a la entrega ya probada; no se repitieron pruebas de aplicación porque no hubo cambios de código ni resolución de conflictos. Las ramas de trabajo y sus commits se conservan. Este registro se añade como commit documental en main del backend. La raíz sigue sin Git.
+
+No se integró origin/main, se reescribieron commits, publicaron ramas, ejecutaron migraciones ni desplegaron servicios. La divergencia remota histórica del backend permanece pendiente de reconciliación separada. Las descripciones de PR conservan las bases/rangos originales para una futura revisión remota; el incremento ya está incorporado en los main locales.

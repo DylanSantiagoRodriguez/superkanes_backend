@@ -34,3 +34,5 @@ Resultados y comandos reproducibles: [evidence.md](evidence.md) y [quickstart.md
 El checklist [integrity-ux.md](checklists/integrity-ux.md) sigue pendiente para revisión humana por autorización explícita del usuario. Convergencia no lo sustituye. No hay ecommerce, pagos, facturación, margen, devoluciones parciales, transferencias ni consumo clínico automático. Ninguna instalación ni producción fue migrada en este trabajo.
 
 Verificación final: build/lint de ambos aprobados; backend 35 unitarias, 4 e2e, 56 comprobaciones de auth; TypeORM/RLS temporal; suite completa 579 HTTP generales +86 Petshop y flujos Chromium/MinIO de clínica, firmas, peluquería y Petshop. Convergencia final sin brechas de implementación; checklist humano pendiente.
+
+Actualización posterior (2026-12-06): por instrucción del usuario, main local avanzó mediante fast-forward a `486dccb`; el incremento ya está integrado localmente. Se conserva el rango original como referencia de revisión remota. Origin/main sigue divergente y no se publicó nada. Ver el registro posterior en evidence.md.

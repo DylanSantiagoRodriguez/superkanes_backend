@@ -25,3 +25,5 @@ Node24, build/lint y pruebas Chromium; evidencia completa en [evidence.md](evide
 Se conserva el aviso previo de Vite sobre tamaño del paquete principal (>500 kB). Borradores y claves de intentos pendientes viven en memoria; no se almacenan datos clínicos/comerciales ni tokens en localStorage. El guard advierte al salir, pero cerrar o recargar pierde ese estado. Checklist de integridad/UX pendiente de revisión humana; no sustituido por pruebas ni convergencia. Sin funcionalidades ecommerce, contables ni devoluciones parciales.
 
 Verificación final: build/lint de ambos aprobados; backend 35 unitarias, 4 e2e, 56 comprobaciones de auth; TypeORM/RLS temporal; suite completa 579 HTTP generales +86 Petshop y flujos Chromium/MinIO de clínica, firmas, peluquería y Petshop. Convergencia final sin brechas de implementación; checklist humano pendiente.
+
+Actualización posterior (2026-12-06): por instrucción del usuario, main local avanzó mediante fast-forward a `839913a`; el incremento ya está integrado localmente. Se conserva el rango original para revisión remota; origin/main no se actualizó. Ver el registro posterior en evidence.md.
